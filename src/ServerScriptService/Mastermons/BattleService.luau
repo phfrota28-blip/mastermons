@@ -545,7 +545,7 @@ local function grantXp(b: any, defeated: any, ev: { any })
 			local amount = c.participated and gain or math.floor(gain / 2)
 			local m = c.member
 			m.xp += amount
-			table.insert(ev, { t = "msg", text = c.name .. " gained " .. amount .. " XP!" })
+			table.insert(ev, { t = "msg", text = c.name .. " gained " .. amount .. " XP!", xp = true })
 			while m.level < 100 and m.xp >= BattleMath.xpForLevel(m.level + 1) do
 				local oldMoves = Characters.movesAtLevel(m.id, m.level)
 				m.level += 1
@@ -554,10 +554,10 @@ local function grantXp(b: any, defeated: any, ev: { any })
 				c.level, c.stats, c.maxHp = m.level, st, st.hp
 				c.hp = math.max(1, math.floor(st.hp * ratio))
 				c.moves = Characters.movesAtLevel(m.id, m.level)
-				table.insert(ev, { t = "levelup", text = c.name .. " grew to level " .. m.level .. "!", side = 1, index = table.find(b.sides[1].team, c) })
+				table.insert(ev, { t = "levelup", text = c.name .. " grew to level " .. m.level .. "!", side = 1, index = table.find(b.sides[1].team, c), xp = true, important = true })
 				for _, mid in c.moves do
 					if not table.find(oldMoves, mid) then
-						table.insert(ev, { t = "msg", text = c.name .. " learned " .. Moves[mid].name .. "!" })
+						table.insert(ev, { t = "msg", text = c.name .. " learned " .. Moves[mid].name .. "!", xp = true, important = true })
 					end
 				end
 			end
