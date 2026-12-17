@@ -624,16 +624,27 @@ function WorldService.riftScene(player: Player)
 			DataService.push(player)
 			WorldService.dialog(player, zed.name, { "Tch! Team Rift won't forget this!" })
 			WorldService.dialog(player, vex.name, { "The boss is gonna be furious... Run!" })
+			local leaving = 0
 			for _, k in { "zed", "vex" } do
 				local r = rigs[k]
 				if r then
+					leaving += 1
 					task.spawn(function()
-						walkRig(r, CFrame.lookAt(r:GetPivot().Position, r:GetPivot().Position + right) + right * 40, 22)
+						walkRig(r, CFrame.lookAt(r:GetPivot().Position, r:GetPivot().Position + right) + right * 60, 18)
 						r:Destroy()
+						leaving -= 1
 					end)
 				end
 			end
+			-- Kai only calls the player after both grunts are gone
+			local waitStart = os.clock()
+			while leaving > 0 and os.clock() - waitStart < 8 do
+				task.wait(0.1)
+			end
 			task.wait(1)
+			if not player.Parent then
+				return
+			end
 			WorldService.dialog(player, kaiName, {
 				"Ha! We make a pretty good team... but don't get the wrong idea!",
 				"I saw you take the Tide Badge. While you were in that tower, I trained nonstop.",
