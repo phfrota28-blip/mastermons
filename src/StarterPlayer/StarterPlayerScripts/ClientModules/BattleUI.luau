@@ -275,6 +275,20 @@ local function showTeam(forced: boolean)
 		if not usable then
 			b.BackgroundTransparency = 0.6
 		end
+		-- face portrait (same as the Team menu), text moved to its right
+		if m.id then
+			local label = b.Text
+			b.Text = ""
+			local pic = UI.portrait(m.id, { Size = UDim2.fromOffset(46, 46), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -4, 0.5, 0), Parent = b })
+			UI.stroke(Color3.new(0, 0, 0), 2, 0.4).Parent = pic
+			if m.hp <= 0 then
+				pic.BackgroundTransparency = 0.5;
+				(pic :: any).ImageTransparency = 0.5 -- faded when knocked out
+			end
+			UI.new("TextLabel", { Text = label, TextScaled = true, Font = T.title, TextColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 1,
+				TextStrokeTransparency = 0.6, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -50, 1, 0), Position = UDim2.fromOffset(50, 0), Parent = b },
+				{ UI.new("UITextSizeConstraint", { MaxTextSize = 22 }) })
+		end
 	end
 	if not forced then
 		UI.button("Back", T.panel2, { LayoutOrder = 9, Parent = menuFrame }, function()
