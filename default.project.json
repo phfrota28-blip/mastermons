@@ -1,0 +1,41 @@
+{
+  "name": "mastermons",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
+      "Mastermons": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Data": {
+          "$path": "src/ReplicatedStorage/Mastermons/Data",
+          "$ignoreUnknownInstances": true
+        },
+        "Shared": {
+          "$path": "src/ReplicatedStorage/Mastermons/Shared",
+          "$ignoreUnknownInstances": true
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$ignoreUnknownInstances": true,
+      "Mastermons": {
+        "$path": "src/ServerScriptService/Mastermons",
+        "$ignoreUnknownInstances": true
+      }
+    },
+    "ServerStorage": {
+      "$ignoreUnknownInstances": true,
+      "BuildKit": {
+        "$path": "src/ServerStorage/BuildKit.luau"
+      }
+    },
+    "StarterPlayer": {
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$path": "src/StarterPlayer/StarterPlayerScripts",
+        "$ignoreUnknownInstances": true
+      }
+    }
+  }
+}

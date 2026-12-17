@@ -1,0 +1,50 @@
+--!strict
+-- Global tuning values. Change numbers here instead of inside the systems.
+local GameConfig = {}
+
+GameConfig.Camera = {
+	-- Offset from the player's character. Camera sits behind (+Z) and above, looking down, like modern 3D monster RPGs.
+	Offset = Vector3.new(0, 44, 32),
+	FieldOfView = 42,
+	FollowSharpness = 9, -- higher = snappier follow
+	ZoomMin = 0.7, -- scroll wheel / pinch zoom range (multiplier on Offset)
+	ZoomMax = 1.3,
+	ZoomStep = 0.08,
+	CustomizeOffset = Vector3.new(0, 2.2, -11), -- camera in front of the character on the customization screen
+}
+
+GameConfig.Player = {
+	WalkSpeed = 22,
+	JumpPower = 40,
+}
+
+GameConfig.Customization = {
+	-- true: keep the player's own Roblox body/head/proportions and only swap catalog items
+	--       (note: classic Faces don't show on animated/dynamic heads).
+	-- false: everyone starts from the same default body, so every catalog item fits the same way.
+	KeepPlayerBody = false,
+}
+
+GameConfig.Party = { MaxSize = 6 }
+
+GameConfig.Encounters = {
+	StepDistance = 5, -- studs walked in a zone between encounter rolls
+	Cooldown = 4, -- seconds after a battle before another wild encounter can trigger
+}
+
+GameConfig.Battle = {
+	EnergyStart = 30,
+	EnergyPerTurn = 20,
+	EnergyMax = 100,
+	TransformCost = 50,
+	ArenaOrigin = Vector3.new(0, 700, 0),
+	ArenaSpacing = 800,
+	XpBase = 60,
+	TrainerXpMult = 1.5,
+}
+
+GameConfig.DataStoreName = "Mastermons_Profiles_v1"
+
+GameConfig.StartItems = { Potion = 3, RecruitScroll = 0, TrainingScroll = 0 }
+
+return GameConfig
