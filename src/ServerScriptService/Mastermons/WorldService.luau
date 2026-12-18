@@ -820,13 +820,13 @@ local function setupAquaGym(worldFolder: Instance)
 	end)
 end
 
--- Volt Gym (Redbrook City): the door on the street teleports into the hall built away from the city
+-- Volt Gym (Redbrook City): it's inside the clock tower. The City Hall door teleports into the hall built away from the city
 local function setupVoltGym(worldFolder: Instance)
 	local city = worldFolder:FindFirstChild("BrickCity")
 	local gym = city and city:FindFirstChild("VoltGym")
-	local ext = gym and gym:FindFirstChild("Exterior")
+	local hall = city and city:FindFirstChild("Landmarks") and city.Landmarks:FindFirstChild("CityHall")
 	local inn = gym and gym:FindFirstChild("Interior")
-	local door = ext and ext:FindFirstChild("Door") :: BasePart?
+	local door = hall and hall:FindFirstChild("Door") :: BasePart?
 	local arrive = inn and inn:FindFirstChild("Arrive") :: BasePart?
 	local exitPad = inn and inn:FindFirstChild("ExitPad") :: BasePart?
 	if not (door and arrive and exitPad) then

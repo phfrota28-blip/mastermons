@@ -437,7 +437,7 @@ World.NPCs = {
 		beatenLines = { "I'm building a new suit anyway. Keep the old one." },
 		reward = { character = { id = "tetsujin", level = 35 } }, rewardText = "The engineer handed you his armor!" },
 
-	-- VOLT GYM (Redbrook City, lower downtown): enter the yellow building next to the east ramp
+	-- VOLT GYM (Redbrook City): inside the clock tower, enter through the City Hall door downtown
 	volt_trainer_a = { name = "Spark Student Hikaru", role = "trainer", arena = "thunder", sight = 16, marker = "VoltTrainerA",
 		model = { skin = Color3.fromRGB(241, 194, 158), hair = 73146410386157, face = 7699174, shirt = 144076358, pants = 382538503, scale = 0.95 },
 		team = { { id = "raiga", level = 28 }, { id = "leo", level = 29 } },
@@ -525,7 +525,7 @@ World.Quests = {
 		goal = { type = "talk", npc = "cave_worker" }, reward = { items = { TrainingScroll = 3, Potion = 5 } } },
 	{ id = "redbrook_city", title = "The City on the Hill", desc = "Explore Redbrook City past Echo Cave and meet Mayor Lincoln at City Hall downtown.",
 		goal = { type = "talk", npc = "city_mayor" }, reward = { items = { RecruitScroll = 5, TrainingScroll = 2 } } },
-	{ id = "volt_badge", title = "The Volt Badge", desc = "Enter the yellow Volt Gym in lower downtown Redbrook, beat both gym students and defeat Gym Leader Raiden.",
+	{ id = "volt_badge", title = "The Volt Badge", desc = "The Volt Gym is inside the Redbrook clock tower. Enter City Hall, beat both gym students and defeat Gym Leader Raiden.",
 		goal = { type = "defeat_npc", npc = "gym_leader_raiden" }, reward = { items = { Potion = 5, TrainingScroll = 5 } } },
 }
 
