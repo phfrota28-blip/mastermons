@@ -249,12 +249,12 @@ C.List = {
 		model = { skin = Color3.fromRGB(241, 194, 158), hair = 98715922286558, face = 7317793, shirt = 0, pants = 0,
 			acc = { { id = 97790460124350, type = "Jacket", layered = true } }, scale = 1.0 },
 	},
-	raiga = { -- based on Zenitsu (Demon Slayer), Thunder Breathing. PLACEHOLDER look until ph sends IDs
+	raiga = { -- based on Zenitsu (Demon Slayer), Thunder Breathing. Catalog IDs from ph
 		name = "Raiga, Thunder Breath", universe = "Demon Blade Chronicle", types = { "Lightning" }, rarity = "Uncommon", catchRate = 0.28,
 		base = { hp = 54, atk = 72, def = 48, spd = 90 }, ability = "Swift",
 		learnset = { { 1, "spark_jab" }, { 1, "rapid_strikes" }, { 10, "wind_step" }, { 16, "thunder_lance" }, { 22, "storm_dive" }, { 28, "godspeed" } },
-		model = { skin = Color3.fromRGB(241, 194, 158), hair = 73146410386157, face = 7317793, shirt = 398633584, pants = 398633812,
-			acc = { { id = 376527500, type = "Face" } }, scale = 1.0 },
+		model = { skin = Color3.fromRGB(241, 210, 180), hair = 91642843534984, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 134323482211543, type = "Shirt", layered = true }, { id = 13246654363, type = "Waist" } }, scale = 1.0 },
 	},
 
 	-- ECHO CAVE (inside the mountain) -------------------------------------
