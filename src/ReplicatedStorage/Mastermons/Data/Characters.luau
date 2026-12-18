@@ -242,11 +242,12 @@ C.List = {
 		model = { skin = Color3.fromRGB(234, 195, 165), hair = 132914418471356, face = 144075659, shirt = 0, pants = 0,
 			acc = { { id = 121475540397286, type = "Shirt", layered = true }, { id = 76027205663275, type = "Waist" } }, scale = 1 },
 	},
-	hibana = { -- based on Rengoku (Demon Slayer), Flame Hashira. PLACEHOLDER look until ph sends IDs
+	hibana = { -- based on Rengoku (Demon Slayer), Flame Hashira. Catalog IDs from ph
 		name = "Hibana, Flame Pillar", universe = "Demon Blade Chronicle", types = { "Fire" }, rarity = "Uncommon", catchRate = 0.3,
 		base = { hp = 56, atk = 76, def = 50, spd = 74 }, ability = "Focused",
 		learnset = { { 1, "ember_slash" }, { 1, "fireball" }, { 10, "focus" }, { 16, "flame_wheel" }, { 22, "blazing_star" }, { 30, "sunflare_dance" } },
-		model = { skin = Color3.fromRGB(214, 160, 120), hair = 14375799544, face = 7699174, shirt = 607785314, pants = 382537569, scale = 0.95 },
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 98715922286558, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 97790460124350, type = "Jacket", layered = true } }, scale = 1.0 },
 	},
 	raiga = { -- based on Zenitsu (Demon Slayer), Thunder Breathing. PLACEHOLDER look until ph sends IDs
 		name = "Raiga, Thunder Breath", universe = "Demon Blade Chronicle", types = { "Lightning" }, rarity = "Uncommon", catchRate = 0.28,
