@@ -100,6 +100,7 @@ local Moves = {
 	prism_beam = { name = "Prism Beam", type = "Spirit", power = 100, accuracy = 90, energy = 40, vfx = "beam" },
 	shadow_fang = { name = "Shadow Fang", type = "Curse", power = 80, accuracy = 95, energy = 25, vfx = "slash" },
 	storm_dive = { name = "Storm Dive", type = "Lightning", power = 95, accuracy = 90, energy = 35, vfx = "strike" },
+	hundred_bloom = { name = "Hundred Hands Bloom", type = "Nature", power = 100, accuracy = 90, energy = 40, vfx = "barrage" },
 
 	-- Spirit
 	soul_edge = { name = "Soul Edge", type = "Spirit", power = 60, accuracy = 100, energy = 0, vfx = "slash" },

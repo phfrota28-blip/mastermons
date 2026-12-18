@@ -264,11 +264,11 @@ C.List = {
 		model = { skin = Color3.fromRGB(240, 220, 200), hair = 113032261632539, face = 7699193, shirt = 0, pants = 80902136293899,
 			acc = { { id = 133819451257015, type = "Back" }, { id = 71805869248486, type = "Back" }, { id = 77731885730639, type = "Shoulder" }, { id = 106932165381539, type = "Shoulder" } }, scale = 1 },
 	},
-	kurumi = { -- based on Orihime (Bleach), shield healer. PLACEHOLDER look until ph sends IDs
-		name = "Kurumi, Shield Healer", universe = "Blade of Souls", types = { "Spirit" }, rarity = "Uncommon", catchRate = 0.28,
+	kurumi = { -- based on Nico Robin (One Piece), archaeologist who sprouts arms. PLACEHOLDER look until ph sends IDs
+		name = "Kurumi, Hundred Hands", universe = "Seven Tides Saga", types = { "Nature", "Spirit" }, rarity = "Uncommon", catchRate = 0.28,
 		base = { hp = 58, atk = 74, def = 60, spd = 68 }, ability = "Focused",
-		learnset = { { 1, "spirit_cut" }, { 1, "spirit_shield" }, { 10, "rejuvenate" }, { 16, "soul_edge" }, { 22, "phantom_barrage" }, { 28, "prism_beam" } },
-		model = { skin = Color3.fromRGB(225, 235, 255), hair = 91359342577431, face = 7699174, shirt = 3670737444, pants = 398635338, scale = 0.9 },
+		learnset = { { 1, "vine_lash" }, { 1, "spirit_cut" }, { 10, "forest_clone" }, { 16, "rejuvenate" }, { 22, "phantom_barrage" }, { 28, "hundred_bloom" } },
+		model = { skin = Color3.fromRGB(205, 160, 125), hair = 91359342577431, face = 7699174, shirt = 3670737444, pants = 398635338, scale = 0.9 },
 	},
 	yamikage = { -- based on Megumi (Jujutsu Kaisen), shadow summoner. PLACEHOLDER look until ph sends IDs
 		name = "Yamikage, Shadow Summoner", universe = "Cursed Arts Academy", types = { "Curse" }, rarity = "Rare", catchRate = 0.16,
