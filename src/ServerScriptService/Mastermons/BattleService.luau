@@ -131,7 +131,9 @@ end
 local function buildArena(b: any)
 	-- Prebuilt themed arenas live in ServerStorage.ArenaTemplates (forest / island / cavern / boss).
 	local templates = game:GetService("ServerStorage"):FindFirstChild("ArenaTemplates")
-	local key = (b.kind == "boss" and "boss") or b.zone or "forest"
+	-- an encounter zone can borrow another arena (e.g. echo_cave -> cavern)
+	local enc = b.zone and World.Encounters[b.zone]
+	local key = (b.kind == "boss" and "boss") or (enc and enc.arena) or b.zone or "forest"
 	local template = templates and (templates:FindFirstChild(key) or templates:FindFirstChild("forest"))
 	if template then
 		local m = template:Clone()

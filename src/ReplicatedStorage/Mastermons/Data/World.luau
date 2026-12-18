@@ -34,6 +34,14 @@ World.Encounters = {
 	route3 = { name = "Route 3", rate = 0.16, levels = { 17, 21 }, table = {
 		{ id = "tobi", weight = 20 }, { id = "ren", weight = 18 }, { id = "jin", weight = 16 }, { id = "roka", weight = 14 }, { id = "kenji", weight = 12 }, { id = "spark_rogue", weight = 10 }, { id = "forest_bandit", weight = 8 }, { id = "leo", weight = 2 },
 	} },
+	-- Route 4: east of Kaze Village, the climb into the mountains
+	route4 = { name = "Route 4", rate = 0.16, levels = { 21, 24 }, table = {
+		{ id = "roka", weight = 20 }, { id = "kenji", weight = 18 }, { id = "spark_rogue", weight = 16 }, { id = "tobi", weight = 14 }, { id = "ren", weight = 14 }, { id = "leaf_genin", weight = 10 }, { id = "gen", weight = 8 },
+	} },
+	-- Echo Cave: the cave route through the mountain at the top of Route 4 (whole cave floor, cavern arena)
+	echo_cave = { name = "Echo Cave", arena = "cavern", rate = 0.12, levels = { 23, 27 }, table = {
+		{ id = "jin", weight = 24 }, { id = "ren", weight = 22 }, { id = "roka", weight = 20 }, { id = "tobi", weight = 14 }, { id = "gen", weight = 10 }, { id = "kenji", weight = 8 }, { id = "hoshiro", weight = 2 },
+	} },
 	grove = { name = "Hidden Grove", rate = 0.05, levels = { 16, 18 }, table = {
 		{ id = "leo", weight = 100 },
 	} },
@@ -317,6 +325,56 @@ World.NPCs = {
 	kaze_traveler = { name = "Traveler Rina", role = "talk", marker = "KazeTraveler",
 		model = { skin = Color3.fromRGB(241, 194, 158), hair = 91359342577431, face = 7699174, shirt = 3670737444, pants = 398635338, scale = 0.95 },
 		lines = { "I walked all the way from Haven Village!", "If you lose a battle, you wake up at the last Healing House you used. Rest here before exploring." } },
+	-- ROUTE 4 (Kaze Village -> the climb -> Echo Cave)
+	r4_guide = { name = "Mountaineer Takeo", role = "talk", marker = "R4Guide",
+		model = { skin = Color3.fromRGB(204, 142, 105), hair = 0, face = 31117267, shirt = 398633584, pants = 382537950, scale = 1.1,
+			acc = { { id = 607702162, type = "Hat" } } },
+		lines = { "This is Route 4! The trail climbs the cliff up to Echo Cave.", "They say the Wind Gym Leader went through that cave to train in the mountains.", "And lately, people in red Team Rift jackets keep going in there too..." } },
+	r4_hiro = { name = "Hiker Daichi", role = "trainer", sight = 20, marker = "R4Trainer1",
+		model = { skin = Color3.fromRGB(170, 116, 80), hair = 0, face = 144075659, shirt = 398634295, pants = 382537950, scale = 1.15,
+			acc = { { id = 607702162, type = "Hat" } } },
+		team = { { id = "kenji", level = 22 }, { id = "roka", level = 23 } },
+		lines = { "Heading up the mountain? Warm up with me first!" },
+		winLines = { "Hah! You've got strong legs AND a strong team." },
+		beatenLines = { "The climb is steep. Hold the railing and don't look down!" } },
+	r4_climber = { name = "Climber Sora", role = "trainer", sight = 20, marker = "R4Trainer2",
+		model = { skin = Color3.fromRGB(255, 224, 196), hair = 451221329, face = 7699174, shirt = 607785314, pants = 398635338, scale = 0.95 },
+		team = { { id = "spark_rogue", level = 22 }, { id = "ren", level = 23 } },
+		lines = { "You made it halfway up! Let's see if you can make it to the top!" },
+		winLines = { "Whew... you climb AND battle like a pro." },
+		beatenLines = { "One more ramp and you're at the top. The cave is right there." } },
+	r4_kenta = { name = "Ace Trainer Rui", role = "trainer", sight = 20, marker = "R4Trainer3",
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 73146410386157, face = 7317793, shirt = 144076358, pants = 382538503, scale = 1.0 },
+		team = { { id = "tobi", level = 23 }, { id = "jin", level = 23 }, { id = "gen", level = 24 } },
+		lines = { "Only the best trainers reach the top of Route 4. Prove you belong here!" },
+		winLines = { "Okay, okay. You belong here." },
+		beatenLines = { "Echo Cave is dark. Bring Potions, and don't panic when you hear the echoes." } },
+	r4_ranger = { name = "Ranger Kaito", role = "healer", marker = "R4Ranger",
+		model = { skin = Color3.fromRGB(214, 160, 120), hair = 63690008, face = 31117267, shirt = 398634295, pants = 382537950, scale = 1.0,
+			acc = { { id = 607702162, type = "Hat" } } },
+		lines = { "Long climb, huh? Catch your breath. Your team is fully restored!" } },
+	-- ECHO CAVE (inside the mountain at the top of Route 4)
+	cave_explorer = { name = "Explorer Mika", role = "trainer", arena = "cavern", sight = 22, marker = "CaveTrainer1",
+		model = { skin = Color3.fromRGB(255, 224, 196), hair = 14625983094, face = 7699174, shirt = 398634295, pants = 382537950, scale = 0.95,
+			acc = { { id = 607702162, type = "Hat" } } },
+		team = { { id = "roka", level = 24 }, { id = "ren", level = 25 } },
+		lines = { "Shh! Hear that? ...that? ...that? It's the echo! Now battle me!" },
+		winLines = { "Lost... lost... lost... (that's the echo)." },
+		beatenLines = { "The glowing crystals light the way. Follow them!" } },
+	cave_miner = { name = "Old Miner Iwao", role = "talk", marker = "CaveMiner",
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 451220849, face = 31117267, shirt = 398633584, pants = 398634487, scale = 1.0 },
+		lines = { "Fifty years I've dug in this mountain. Never heard it so noisy!", "Team Rift came through here with some kind of machine... BOOM! Half the tunnel came down.", "The city on the other side of the mountain is cut off now. Terrible business." } },
+	cave_grunt = { name = "Rift Grunt Jax", role = "trainer", arena = "cavern", sight = 20, marker = "CaveTrainer2",
+		model = { skin = Color3.fromRGB(214, 160, 120), hair = 63690008, face = 7317793, shirt = 607785314, pants = 382537569, scale = 1.05,
+			acc = { { id = 376527500, type = "Face" } } },
+		team = { { id = "tobi", level = 25 }, { id = "jin", level = 25 }, { id = "ren", level = 26 } },
+		lines = { "You again?! Zed and Vex told me about you!", "The boss's plan is already in motion. You're too late, kid!" },
+		winLines = { "Argh! Fine! The tunnel's already blocked anyway. Hahaha!" },
+		beatenLines = { "Team Rift doesn't need this tunnel anymore. Go dig, kid!" } },
+	cave_worker = { name = "Worker Daigo", role = "talk", marker = "CaveWorker",
+		model = { skin = Color3.fromRGB(170, 116, 80), hair = 0, face = 144075659, shirt = 398633584, pants = 382537950, scale = 1.1,
+			acc = { { id = 607702162, type = "Hat" } } },
+		lines = { "Whoa, careful! The tunnel collapsed right here. Rockslide!", "The city is just on the other side of these rocks. Red brick buildings, tall towers... beautiful at night.", "My crew is digging as fast as we can. Come back soon and the way will be open!" } },
 }
 
 -- goal types: choose_starter | defeat_wild (zone optional) | recruit | defeat_npc | talk
@@ -378,6 +436,8 @@ World.Quests = {
 		goal = { type = "defeat_npc", npc = "gym_leader_kaien" }, reward = { items = { Potion = 5, RecruitScroll = 5 } } },
 	{ id = "north_wind", title = "Winds of the North", desc = "Take Route 3 through the north pass of Ember Town and talk to Elder Fujin in Kaze Village.",
 		goal = { type = "talk", npc = "kaze_elder" }, reward = { items = { TrainingScroll = 3, RecruitScroll = 5 } } },
+	{ id = "echo_cave", title = "Into the Mountains", desc = "Take Route 4 east of Kaze Village, climb the cliff trail and cross Echo Cave to the far side.",
+		goal = { type = "talk", npc = "cave_worker" }, reward = { items = { TrainingScroll = 3, Potion = 5 } } },
 }
 
 World.Starters = { "riku", "rensuke", "kuro" }
