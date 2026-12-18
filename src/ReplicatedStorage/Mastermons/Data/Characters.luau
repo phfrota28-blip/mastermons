@@ -227,51 +227,51 @@ C.List = {
 	},
 
 	-- ROUTE 4 (the climb east of Kaze Village) --------------------------
-	-- Original characters made for Route 4 / Echo Cave. Looks reuse catalog IDs already in the game (placeholders): send new IDs to restyle them.
-	gantetsu = {
-		name = "Gantetsu, Stone Monk", universe = "Mountain Path Chronicles", types = { "Earth", "Martial" }, rarity = "Common", catchRate = 0.42,
+	-- Route 4 / Echo Cave Animons. Looks reuse catalog IDs already in the game (placeholders) until ph sends the real IDs.
+	gantetsu = { -- based on Tien (Dragon Ball). PLACEHOLDER look until ph sends IDs
+		name = "Gantetsu, Third-Eye Monk", universe = "Saga of the Rising Fist", types = { "Martial", "Earth" }, rarity = "Common", catchRate = 0.42,
 		base = { hp = 72, atk = 66, def = 78, spd = 38 }, ability = "ThickSkin",
 		learnset = { { 1, "tackle" }, { 1, "rock_smash" }, { 8, "guard" }, { 14, "boulder_toss" }, { 20, "iron_fist" }, { 26, "quake" } },
 		model = { skin = Color3.fromRGB(150, 140, 130), bodyColor = Color3.fromRGB(150, 140, 130), hair = 0, face = 31117267, shirt = 607785314, pants = 382537569,
 			acc = { { id = 86414820275391, type = "Neck" } }, scale = 1.2 },
 	},
-	kodama = {
-		name = "Kodama, Peak Hermit", universe = "Mountain Path Chronicles", types = { "Nature", "Wind" }, rarity = "Common", catchRate = 0.42,
+	kodama = { -- based on Yamato (Naruto), Wood Style. PLACEHOLDER look until ph sends IDs
+		name = "Kodama, Wood Shinobi", universe = "Hidden Leaf Scrolls", types = { "Nature", "Wind" }, rarity = "Common", catchRate = 0.42,
 		base = { hp = 64, atk = 56, def = 62, spd = 60 }, ability = "Regenerator",
 		learnset = { { 1, "vine_lash" }, { 1, "gale_shuriken" }, { 10, "seed_shot" }, { 16, "rejuvenate" }, { 22, "forest_clone" }, { 28, "leaf_storm" } },
 		model = { skin = Color3.fromRGB(196, 214, 160), hair = 0, face = 144075659, shirt = 398634295, pants = 382537950,
 			acc = { { id = 607702162, type = "Hat" } }, scale = 0.85 },
 	},
-	hibana = {
-		name = "Hibana, Flame Dancer", universe = "Mountain Path Chronicles", types = { "Fire" }, rarity = "Uncommon", catchRate = 0.3,
+	hibana = { -- based on Rengoku (Demon Slayer), Flame Hashira. PLACEHOLDER look until ph sends IDs
+		name = "Hibana, Flame Pillar", universe = "Demon Blade Chronicle", types = { "Fire" }, rarity = "Uncommon", catchRate = 0.3,
 		base = { hp = 56, atk = 76, def = 50, spd = 74 }, ability = "Focused",
 		learnset = { { 1, "ember_slash" }, { 1, "fireball" }, { 10, "focus" }, { 16, "flame_wheel" }, { 22, "blazing_star" }, { 30, "sunflare_dance" } },
 		model = { skin = Color3.fromRGB(214, 160, 120), hair = 14375799544, face = 7699174, shirt = 607785314, pants = 382537569, scale = 0.95 },
 	},
-	raiga = {
-		name = "Raiga, Storm Climber", universe = "Mountain Path Chronicles", types = { "Lightning", "Wind" }, rarity = "Uncommon", catchRate = 0.28,
+	raiga = { -- based on Zenitsu (Demon Slayer), Thunder Breathing. PLACEHOLDER look until ph sends IDs
+		name = "Raiga, Thunder Breath", universe = "Demon Blade Chronicle", types = { "Lightning" }, rarity = "Uncommon", catchRate = 0.28,
 		base = { hp = 54, atk = 72, def = 48, spd = 90 }, ability = "Swift",
-		learnset = { { 1, "spark_jab" }, { 1, "gale_shuriken" }, { 10, "wind_step" }, { 16, "thunder_lance" }, { 22, "storm_dive" }, { 28, "cyclone_sphere" } },
+		learnset = { { 1, "spark_jab" }, { 1, "rapid_strikes" }, { 10, "wind_step" }, { 16, "thunder_lance" }, { 22, "storm_dive" }, { 28, "godspeed" } },
 		model = { skin = Color3.fromRGB(241, 194, 158), hair = 73146410386157, face = 7317793, shirt = 398633584, pants = 398633812,
 			acc = { { id = 376527500, type = "Face" } }, scale = 1.0 },
 	},
 
 	-- ECHO CAVE (inside the mountain) -------------------------------------
-	iwagane = {
-		name = "Iwagane, Ore Golem", universe = "Mountain Path Chronicles", types = { "Earth" }, rarity = "Common", catchRate = 0.4,
+	iwagane = { -- based on Gaara (Naruto), sand gourd. PLACEHOLDER look until ph sends IDs
+		name = "Iwagane, Sand Gourd", universe = "Hidden Leaf Scrolls", types = { "Earth" }, rarity = "Common", catchRate = 0.4,
 		base = { hp = 84, atk = 70, def = 88, spd = 28 }, ability = "Guts",
-		learnset = { { 1, "tackle" }, { 1, "rock_smash" }, { 10, "stone_skin" }, { 16, "boulder_toss" }, { 24, "quake" }, { 30, "titan_fist" } },
+		learnset = { { 1, "tackle" }, { 1, "rock_smash" }, { 10, "stone_skin" }, { 16, "boulder_toss" }, { 24, "quake" }, { 30, "crystal_shard" } },
 		model = { skin = Color3.fromRGB(120, 100, 90), bodyColor = Color3.fromRGB(120, 100, 90), hair = 0, face = 7699193, shirt = 0, pants = 0,
 			acc = { { id = 14973080832, type = "Shoulder" } }, scale = 1.35 },
 	},
-	kurumi = {
-		name = "Kurumi, Crystal Seer", universe = "Mountain Path Chronicles", types = { "Spirit", "Earth" }, rarity = "Uncommon", catchRate = 0.28,
+	kurumi = { -- based on Orihime (Bleach), shield healer. PLACEHOLDER look until ph sends IDs
+		name = "Kurumi, Shield Healer", universe = "Blade of Souls", types = { "Spirit" }, rarity = "Uncommon", catchRate = 0.28,
 		base = { hp = 58, atk = 74, def = 60, spd = 68 }, ability = "Focused",
-		learnset = { { 1, "spirit_cut" }, { 1, "crystal_shard" }, { 10, "spirit_shield" }, { 16, "soul_edge" }, { 22, "phantom_barrage" }, { 28, "prism_beam" } },
+		learnset = { { 1, "spirit_cut" }, { 1, "spirit_shield" }, { 10, "rejuvenate" }, { 16, "soul_edge" }, { 22, "phantom_barrage" }, { 28, "prism_beam" } },
 		model = { skin = Color3.fromRGB(225, 235, 255), hair = 91359342577431, face = 7699174, shirt = 3670737444, pants = 398635338, scale = 0.9 },
 	},
-	yamikage = {
-		name = "Yamikage, Cave Phantom", universe = "Mountain Path Chronicles", types = { "Curse" }, rarity = "Rare", catchRate = 0.16,
+	yamikage = { -- based on Megumi (Jujutsu Kaisen), shadow summoner. PLACEHOLDER look until ph sends IDs
+		name = "Yamikage, Shadow Summoner", universe = "Cursed Arts Academy", types = { "Curse" }, rarity = "Rare", catchRate = 0.16,
 		base = { hp = 60, atk = 82, def = 52, spd = 80 }, ability = "Intimidate",
 		learnset = { { 1, "cursed_pulse" }, { 1, "dread_gaze" }, { 10, "soul_drain" }, { 18, "shadow_fang" }, { 26, "black_spark" }, { 34, "domain_collapse" } },
 		model = { skin = Color3.fromRGB(50, 40, 70), bodyColor = Color3.fromRGB(50, 40, 70), hair = 451221329, face = 7699193, shirt = 0, pants = 382537569,
