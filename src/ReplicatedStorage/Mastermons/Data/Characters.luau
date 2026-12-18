@@ -228,12 +228,12 @@ C.List = {
 
 	-- ROUTE 4 (the climb east of Kaze Village) --------------------------
 	-- Route 4 / Echo Cave Animons. Looks reuse catalog IDs already in the game (placeholders) until ph sends the real IDs.
-	gantetsu = { -- based on Tien (Dragon Ball). PLACEHOLDER look until ph sends IDs
+	gantetsu = { -- based on Tien (Dragon Ball). Catalog IDs from ph
 		name = "Gantetsu, Third-Eye Monk", universe = "Saga of the Rising Fist", types = { "Martial", "Earth" }, rarity = "Common", catchRate = 0.42,
 		base = { hp = 72, atk = 66, def = 78, spd = 38 }, ability = "ThickSkin",
 		learnset = { { 1, "tackle" }, { 1, "rock_smash" }, { 8, "guard" }, { 14, "boulder_toss" }, { 20, "iron_fist" }, { 26, "quake" } },
-		model = { skin = Color3.fromRGB(150, 140, 130), bodyColor = Color3.fromRGB(150, 140, 130), hair = 0, face = 31117267, shirt = 607785314, pants = 382537569,
-			acc = { { id = 86414820275391, type = "Neck" } }, scale = 1.2 },
+		model = { skin = Color3.fromRGB(240, 205, 175), hair = 0, face = 31117267, shirt = 16590184179, pants = 16590190398,
+			acc = { { id = 18235028558, type = "Face" }, { id = 104245420056725, type = "Back" } }, scale = 1.1 },
 	},
 	kodama = { -- based on Inosuke (Demon Slayer), boar mask + twin blades. Catalog look picked by Claude
 		name = "Kodama, Boar Blade", universe = "Demon Blade Chronicle", types = { "Nature", "Wind" }, rarity = "Common", catchRate = 0.42,
