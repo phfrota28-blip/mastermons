@@ -235,12 +235,12 @@ C.List = {
 		model = { skin = Color3.fromRGB(240, 205, 175), hair = 0, face = 31117267, shirt = 16590184179, pants = 16590190398,
 			acc = { { id = 18235028558, type = "Face" }, { id = 104245420056725, type = "Back" } }, scale = 1.1 },
 	},
-	kodama = { -- based on Inosuke (Demon Slayer), boar mask + twin blades. Catalog look picked by Claude
+	kodama = { -- based on Inosuke (Demon Slayer), boar mask + twin blades. Catalog IDs from ph
 		name = "Kodama, Boar Blade", universe = "Demon Blade Chronicle", types = { "Nature", "Wind" }, rarity = "Common", catchRate = 0.42,
 		base = { hp = 64, atk = 56, def = 62, spd = 60 }, ability = "Regenerator",
 		learnset = { { 1, "vine_lash" }, { 1, "gale_shuriken" }, { 10, "seed_shot" }, { 16, "rejuvenate" }, { 22, "forest_clone" }, { 28, "leaf_storm" } },
-		model = { skin = Color3.fromRGB(234, 195, 165), hair = 0, face = 144075659, shirt = 0, pants = 9343289592,
-			acc = { { id = 109615272691884, type = "Hat" }, { id = 119667506559333, type = "Back" } }, scale = 1 },
+		model = { skin = Color3.fromRGB(234, 195, 165), hair = 132914418471356, face = 144075659, shirt = 0, pants = 0,
+			acc = { { id = 121475540397286, type = "Shirt", layered = true }, { id = 76027205663275, type = "Waist" } }, scale = 1 },
 	},
 	hibana = { -- based on Rengoku (Demon Slayer), Flame Hashira. PLACEHOLDER look until ph sends IDs
 		name = "Hibana, Flame Pillar", universe = "Demon Blade Chronicle", types = { "Fire" }, rarity = "Uncommon", catchRate = 0.3,
