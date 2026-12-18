@@ -54,6 +54,15 @@ local function desired(): CFrame?
 	if not root then
 		return nil
 	end
+	if Cam.mode == "menu" then
+		-- title screen: slow wide orbit around where the player spawned
+		local a = os.clock() * 0.06
+		local center = root.Position + Vector3.new(0, 4, 0)
+		local eye = center + Vector3.new(math.cos(a) * 70, 38, math.sin(a) * 70)
+		-- aim a bit to the right of the player so the left side stays free for the logo
+		local base = CFrame.lookAt(eye, center)
+		return CFrame.lookAt(eye, center - base.RightVector * 18)
+	end
 	if Cam.mode == "customize" then
 		local head = root.Position + Vector3.new(0, 1.2, 0)
 		local eye = (root.CFrame * CFrame.new(CFG.CustomizeOffset)).Position
@@ -73,7 +82,7 @@ local function step(dt: number)
 	if cam.CameraType ~= Enum.CameraType.Scriptable then
 		cam.CameraType = Enum.CameraType.Scriptable
 	end
-	cam.FieldOfView = Cam.mode == "customize" and 50 or (Cam.mode == "battle" and 55 or CFG.FieldOfView)
+	cam.FieldOfView = (Cam.mode == "customize" or Cam.mode == "menu") and 50 or (Cam.mode == "battle" and 55 or CFG.FieldOfView)
 	local goal = desired()
 	if not goal then
 		return
@@ -81,7 +90,7 @@ local function step(dt: number)
 	if not current then
 		current = goal
 	end
-	local sharp = Cam.mode == "battle" and 6 or CFG.FollowSharpness
+	local sharp = Cam.mode == "battle" and 6 or (Cam.mode == "menu" and 3 or CFG.FollowSharpness)
 	current = (current :: CFrame):Lerp(goal, 1 - math.exp(-dt * sharp))
 	local out = current :: CFrame
 	if os.clock() < shakeUntil then
