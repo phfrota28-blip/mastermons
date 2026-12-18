@@ -235,12 +235,12 @@ C.List = {
 		model = { skin = Color3.fromRGB(150, 140, 130), bodyColor = Color3.fromRGB(150, 140, 130), hair = 0, face = 31117267, shirt = 607785314, pants = 382537569,
 			acc = { { id = 86414820275391, type = "Neck" } }, scale = 1.2 },
 	},
-	kodama = { -- based on Yamato (Naruto), Wood Style. PLACEHOLDER look until ph sends IDs
-		name = "Kodama, Wood Shinobi", universe = "Hidden Leaf Scrolls", types = { "Nature", "Wind" }, rarity = "Common", catchRate = 0.42,
+	kodama = { -- based on Inosuke (Demon Slayer), boar mask + twin blades. Catalog look picked by Claude
+		name = "Kodama, Boar Blade", universe = "Demon Blade Chronicle", types = { "Nature", "Wind" }, rarity = "Common", catchRate = 0.42,
 		base = { hp = 64, atk = 56, def = 62, spd = 60 }, ability = "Regenerator",
 		learnset = { { 1, "vine_lash" }, { 1, "gale_shuriken" }, { 10, "seed_shot" }, { 16, "rejuvenate" }, { 22, "forest_clone" }, { 28, "leaf_storm" } },
-		model = { skin = Color3.fromRGB(196, 214, 160), hair = 0, face = 144075659, shirt = 398634295, pants = 382537950,
-			acc = { { id = 607702162, type = "Hat" } }, scale = 0.85 },
+		model = { skin = Color3.fromRGB(234, 195, 165), hair = 0, face = 144075659, shirt = 0, pants = 9343289592,
+			acc = { { id = 109615272691884, type = "Hat" }, { id = 119667506559333, type = "Back" } }, scale = 1 },
 	},
 	hibana = { -- based on Rengoku (Demon Slayer), Flame Hashira. PLACEHOLDER look until ph sends IDs
 		name = "Hibana, Flame Pillar", universe = "Demon Blade Chronicle", types = { "Fire" }, rarity = "Uncommon", catchRate = 0.3,
