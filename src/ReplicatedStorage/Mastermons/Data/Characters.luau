@@ -257,12 +257,12 @@ C.List = {
 	},
 
 	-- ECHO CAVE (inside the mountain) -------------------------------------
-	iwagane = { -- based on Gaara (Naruto), sand gourd. PLACEHOLDER look until ph sends IDs
+	iwagane = { -- based on Gaara (Naruto), sand gourd. Catalog IDs from ph
 		name = "Iwagane, Sand Gourd", universe = "Hidden Leaf Scrolls", types = { "Earth" }, rarity = "Common", catchRate = 0.4,
 		base = { hp = 84, atk = 70, def = 88, spd = 28 }, ability = "Guts",
 		learnset = { { 1, "tackle" }, { 1, "rock_smash" }, { 10, "stone_skin" }, { 16, "boulder_toss" }, { 24, "quake" }, { 30, "crystal_shard" } },
-		model = { skin = Color3.fromRGB(120, 100, 90), bodyColor = Color3.fromRGB(120, 100, 90), hair = 0, face = 7699193, shirt = 0, pants = 0,
-			acc = { { id = 14973080832, type = "Shoulder" } }, scale = 1.35 },
+		model = { skin = Color3.fromRGB(240, 220, 200), hair = 113032261632539, face = 7699193, shirt = 0, pants = 80902136293899,
+			acc = { { id = 133819451257015, type = "Back" }, { id = 71805869248486, type = "Back" }, { id = 77731885730639, type = "Shoulder" }, { id = 106932165381539, type = "Shoulder" } }, scale = 1 },
 	},
 	kurumi = { -- based on Orihime (Bleach), shield healer. PLACEHOLDER look until ph sends IDs
 		name = "Kurumi, Shield Healer", universe = "Blade of Souls", types = { "Spirit" }, rarity = "Uncommon", catchRate = 0.28,
