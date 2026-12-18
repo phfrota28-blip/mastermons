@@ -265,12 +265,12 @@ C.List = {
 		model = { skin = Color3.fromRGB(240, 220, 200), hair = 113032261632539, face = 7699193, shirt = 0, pants = 80902136293899,
 			acc = { { id = 133819451257015, type = "Back" }, { id = 71805869248486, type = "Back" }, { id = 77731885730639, type = "Shoulder" }, { id = 106932165381539, type = "Shoulder" } }, scale = 1 },
 	},
-	kurumi = { -- based on Sakura Haruno (Naruto), medical ninja with monster strength. Catalog look picked by Claude
+	kurumi = { -- based on Sakura Haruno (Naruto), medical ninja with monster strength. Catalog IDs from ph
 		name = "Kurumi, Blossom Medic", universe = "Hidden Leaf Scrolls", types = { "Martial", "Nature" }, rarity = "Uncommon", catchRate = 0.28,
 		base = { hp = 66, atk = 78, def = 58, spd = 62 }, ability = "Focused",
 		learnset = { { 1, "rapid_strikes" }, { 1, "rock_smash" }, { 10, "rejuvenate" }, { 16, "iron_fist" }, { 22, "quake" }, { 28, "hundred_bloom" } },
-		model = { skin = Color3.fromRGB(245, 215, 190), hair = 119800366008474, face = 0, shirt = 0, pants = 0,
-			acc = { { id = 85535476028177, type = "Face" }, { id = 82459042107797, type = "Shirt", layered = true } }, scale = 0.95 },
+		model = { skin = Color3.fromRGB(245, 215, 190), hair = 107042814240019, face = 0, shirt = 4591280321, pants = 117924903008061,
+			acc = { { id = 85535476028177, type = "Face" } }, scale = 0.95 },
 	},
 	yamikage = { -- based on Megumi (Jujutsu Kaisen), shadow summoner. Catalog IDs from ph
 		name = "Yamikage, Shadow Summoner", universe = "Cursed Arts Academy", types = { "Curse" }, rarity = "Rare", catchRate = 0.16,
