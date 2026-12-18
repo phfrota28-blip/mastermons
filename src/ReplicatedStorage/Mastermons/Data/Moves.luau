@@ -101,6 +101,12 @@ local Moves = {
 	shadow_fang = { name = "Shadow Fang", type = "Curse", power = 80, accuracy = 95, energy = 25, vfx = "slash" },
 	storm_dive = { name = "Storm Dive", type = "Lightning", power = 95, accuracy = 90, energy = 35, vfx = "strike" },
 	hundred_bloom = { name = "Cherry Blossom Impact", type = "Martial", power = 100, accuracy = 90, energy = 40, vfx = "barrage" },
+	-- Secret: Tetsujin (Redbrook City)
+	repulsor_blast = { name = "Repulsor Blast", type = "Lightning", power = 70, accuracy = 100, energy = 15, vfx = "beam" },
+	unibeam = { name = "Unibeam", type = "Fire", power = 120, accuracy = 90, energy = 55, vfx = "beam" },
+	-- Volt Gym (Redbrook City)
+	lightning_blade = { name = "Lightning Blade", type = "Lightning", power = 100, accuracy = 95, energy = 40, vfx = "strike", effect = { crit = 0.2 } },
+	heavenly_judgment = { name = "Heavenly Judgment", type = "Lightning", power = 120, accuracy = 85, energy = 55, vfx = "beam" },
 
 	-- Spirit
 	soul_edge = { name = "Soul Edge", type = "Spirit", power = 60, accuracy = 100, energy = 0, vfx = "slash" },

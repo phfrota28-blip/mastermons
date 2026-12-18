@@ -287,9 +287,32 @@ C.List = {
 			acc = { { id = 97138707442332, type = "Jacket", layered = true } }, scale = 1.0 },
 	},
 
+	-- VOLT GYM (Redbrook City) -------------------------------------------
+	kagero = { -- based on Kakashi (Naruto), Lightning Blade. Catalog look picked by Claude: hair 133842004639297, outfit 122478327413456, mask 139884514788545
+		name = "Kagero, Copy Ninja", universe = "Hidden Leaf Scrolls", types = { "Lightning" }, rarity = "Rare", catchRate = 0.12,
+		base = { hp = 64, atk = 84, def = 58, spd = 84 }, ability = "Focused",
+		learnset = { { 1, "spark_jab" }, { 1, "rapid_strikes" }, { 10, "godspeed" }, { 16, "thunder_lance" }, { 22, "clone_rush" }, { 30, "lightning_blade" } },
+		model = { skin = Color3.fromRGB(241, 210, 180), hair = 133842004639297, face = 0, shirt = 0, pants = 0,
+			acc = { { id = 122478327413456, type = "Shirt", layered = true }, { id = 139884514788545, type = "Face" } }, scale = 1.05 },
+	},
+	raijin = { -- based on Enel (One Piece), god of thunder. Catalog look picked by Claude: hair 18538038391, outfit 119133368524761, drums 13033655257, face 13033667132
+		name = "Raijin, Thunder God", universe = "Seven Tides Saga", types = { "Lightning" }, rarity = "Rare", catchRate = 0.08,
+		base = { hp = 72, atk = 94, def = 64, spd = 80 }, ability = "Intimidate",
+		learnset = { { 1, "spark_jab" }, { 1, "thunder_lance" }, { 10, "godspeed" }, { 18, "storm_dive" }, { 26, "focus" }, { 32, "heavenly_judgment" } },
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 18538038391, face = 0, shirt = 0, pants = 0,
+			acc = { { id = 119133368524761, type = "Shirt", layered = true }, { id = 13033655257, type = "Back" }, { id = 13033667132, type = "Face" } }, scale = 1.1 },
+	},
+
 	-- SHADOW CAVERN -------------------------------------------------------
 
 	-- SECRET --------------------------------------------------------------
+	tetsujin = { -- based on Iron Man (Marvel). IDs from ph: helmet 119000672977067, suit 114584857195629. Only from the secret battle in Redbrook City
+		name = "Tetsujin, Iron Genius", universe = "Armored Hero Files", types = { "Lightning", "Fire" }, rarity = "Legendary", catchRate = 0,
+		base = { hp = 80, atk = 96, def = 84, spd = 82 }, ability = "Focused",
+		learnset = { { 1, "spark_jab" }, { 1, "fireball" }, { 10, "repulsor_blast" }, { 18, "godspeed" }, { 26, "thunder_lance" }, { 34, "unibeam" } },
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 0, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 119000672977067, type = "Hat" }, { id = 114584857195629, type = "Shirt", layered = true } }, scale = 1.05 },
+	},
 
 	-- BOSS (not recruitable) ----------------------------------------------
 }

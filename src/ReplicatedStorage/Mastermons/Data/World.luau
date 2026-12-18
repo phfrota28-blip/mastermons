@@ -426,6 +426,40 @@ World.NPCs = {
 		lines = { "Downtown is my turf! Show me what you've got!" },
 		winLines = { "Okay, okay! You own the streets now." },
 		beatenLines = { "Watch out for the red jackets around here at night." } },
+
+	-- SECRET: dead-end alley behind the south towers (walk down the x=800 avenue to the end, then east)
+	city_secret_engineer = { name = "Mysterious Engineer", role = "trainer", arena = "thunder", marker = "CitySecretEngineer", -- Iron Man look (IDs from ph)
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 0, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 119000672977067, type = "Hat" }, { id = 114584857195629, type = "Shirt", layered = true } }, scale = 1.05 },
+		team = { { id = "leo", level = 34 }, { id = "raiga", level = 34 }, { id = "tetsujin", level = 38 } },
+		lines = { "Huh. Nobody ever finds this alley.", "You want to see what this armor can do? Beat me, and it's yours." },
+		winLines = { "Not bad, kid. Not bad at all.", "A deal's a deal. Take good care of Tetsujin." },
+		beatenLines = { "I'm building a new suit anyway. Keep the old one." },
+		reward = { character = { id = "tetsujin", level = 35 } }, rewardText = "The engineer handed you his armor!" },
+
+	-- VOLT GYM (Redbrook City, lower downtown): enter the yellow building next to the east ramp
+	volt_trainer_a = { name = "Spark Student Hikaru", role = "trainer", arena = "thunder", sight = 16, marker = "VoltTrainerA",
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 73146410386157, face = 7699174, shirt = 144076358, pants = 382538503, scale = 0.95 },
+		team = { { id = "raiga", level = 28 }, { id = "leo", level = 29 } },
+		lines = { "Bzzt! Nobody reaches the Leader without getting shocked first!" },
+		winLines = { "My hair is standing up... go on ahead." },
+		beatenLines = { "Earth is strong against Lightning. The Leader hates rocks!" } },
+	volt_trainer_b = { name = "Sub-Leader Kakuro", role = "trainer", arena = "thunder", sight = 16, marker = "VoltTrainerB", -- based on Kakashi
+		model = { skin = Color3.fromRGB(241, 210, 180), hair = 133842004639297, face = 0, shirt = 0, pants = 0,
+			acc = { { id = 122478327413456, type = "Shirt", layered = true }, { id = 139884514788545, type = "Face" } }, scale = 1.05 },
+		team = { { id = "leo", level = 30 }, { id = "kagero", level = 31 } },
+		lines = { "Yo. I'm the Sub-Leader here.", "Let's see if you can keep up with a lightning blade." },
+		winLines = { "Maa, maa... you passed. The Leader is up ahead." },
+		beatenLines = { "Being late is fine. Giving up is not." } },
+	gym_leader_raiden = { name = "Gym Leader Raiden", role = "leader", arena = "thunder", marker = "VoltLeader", badge = "Volt Badge", -- based on Enel
+		requires = { "volt_trainer_a", "volt_trainer_b" },
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 18538038391, face = 0, shirt = 0, pants = 0,
+			acc = { { id = 119133368524761, type = "Shirt", layered = true }, { id = 13033655257, type = "Back" }, { id = 13033667132, type = "Face" } }, scale = 1.15 },
+		team = { { id = "raiga", level = 31 }, { id = "leo", level = 32 }, { id = "kagero", level = 32 }, { id = "raijin", level = 34 } },
+		lockedLines = { "Yahahaha! Mortals must first defeat my two students." },
+		lines = { "Yahahaha! I am Raiden, the god of this Volt Gym!", "Kneel before the thunder... or try to beat it!" },
+		winLines = { "Impossible! A mortal beat a god?!", "Hmph. Take the Volt Badge. You earned it." },
+		beatenLines = { "Even gods can lose. Don't let it go to your head." } },
 }
 
 -- goal types: choose_starter | defeat_wild (zone optional) | recruit | defeat_npc | talk
@@ -491,6 +525,8 @@ World.Quests = {
 		goal = { type = "talk", npc = "cave_worker" }, reward = { items = { TrainingScroll = 3, Potion = 5 } } },
 	{ id = "redbrook_city", title = "The City on the Hill", desc = "Explore Redbrook City past Echo Cave and meet Mayor Lincoln at City Hall downtown.",
 		goal = { type = "talk", npc = "city_mayor" }, reward = { items = { RecruitScroll = 5, TrainingScroll = 2 } } },
+	{ id = "volt_badge", title = "The Volt Badge", desc = "Enter the yellow Volt Gym in lower downtown Redbrook, beat both gym students and defeat Gym Leader Raiden.",
+		goal = { type = "defeat_npc", npc = "gym_leader_raiden" }, reward = { items = { Potion = 5, TrainingScroll = 5 } } },
 }
 
 World.Starters = { "riku", "rensuke", "kuro" }
