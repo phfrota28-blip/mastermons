@@ -36,11 +36,11 @@ World.Encounters = {
 	} },
 	-- Route 4: east of Kaze Village, the climb into the mountains
 	route4 = { name = "Route 4", rate = 0.16, levels = { 21, 24 }, table = {
-		{ id = "roka", weight = 20 }, { id = "kenji", weight = 18 }, { id = "spark_rogue", weight = 16 }, { id = "tobi", weight = 14 }, { id = "ren", weight = 14 }, { id = "leaf_genin", weight = 10 }, { id = "gen", weight = 8 },
+		{ id = "gantetsu", weight = 32 }, { id = "kodama", weight = 30 }, { id = "hibana", weight = 22 }, { id = "raiga", weight = 16 },
 	} },
 	-- Echo Cave: the cave route through the mountain at the top of Route 4 (whole cave floor, cavern arena)
 	echo_cave = { name = "Echo Cave", arena = "cavern", rate = 0.12, levels = { 23, 27 }, table = {
-		{ id = "jin", weight = 24 }, { id = "ren", weight = 22 }, { id = "roka", weight = 20 }, { id = "tobi", weight = 14 }, { id = "gen", weight = 10 }, { id = "kenji", weight = 8 }, { id = "hoshiro", weight = 2 },
+		{ id = "iwagane", weight = 34 }, { id = "kurumi", weight = 30 }, { id = "yamikage", weight = 26 }, { id = "kairo", weight = 10 },
 	} },
 	grove = { name = "Hidden Grove", rate = 0.05, levels = { 16, 18 }, table = {
 		{ id = "leo", weight = 100 },

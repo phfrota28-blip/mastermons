@@ -94,6 +94,13 @@ local Moves = {
 	quake = { name = "Quake", type = "Earth", power = 85, accuracy = 100, energy = 30, vfx = "burst" },
 	stone_skin = { name = "Stone Skin", type = "Earth", power = 0, accuracy = 100, energy = 15, vfx = "buff", effect = { self = { def = 2 } } },
 
+	-- Route 4 / Echo Cave
+	boulder_toss = { name = "Boulder Toss", type = "Earth", power = 75, accuracy = 95, energy = 20, vfx = "projectile" },
+	crystal_shard = { name = "Crystal Shard", type = "Earth", power = 50, accuracy = 100, energy = 0, vfx = "projectile", effect = { crit = 0.25 } },
+	prism_beam = { name = "Prism Beam", type = "Spirit", power = 100, accuracy = 90, energy = 40, vfx = "beam" },
+	shadow_fang = { name = "Shadow Fang", type = "Curse", power = 80, accuracy = 95, energy = 25, vfx = "slash" },
+	storm_dive = { name = "Storm Dive", type = "Lightning", power = 95, accuracy = 90, energy = 35, vfx = "strike" },
+
 	-- Spirit
 	soul_edge = { name = "Soul Edge", type = "Spirit", power = 60, accuracy = 100, energy = 0, vfx = "slash" },
 	phantom_barrage = { name = "Phantom Barrage", type = "Spirit", power = 85, accuracy = 95, energy = 30, vfx = "barrage" },
