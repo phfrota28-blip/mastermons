@@ -271,12 +271,12 @@ C.List = {
 		learnset = { { 1, "spirit_cut" }, { 1, "rapid_strikes" }, { 10, "godspeed" }, { 16, "soul_edge" }, { 22, "phantom_barrage" }, { 28, "hundred_bloom" } },
 		model = { skin = Color3.fromRGB(255, 224, 196), hair = 91359342577431, face = 7699174, shirt = 3670737444, pants = 398635338, scale = 0.7 },
 	},
-	yamikage = { -- based on Megumi (Jujutsu Kaisen), shadow summoner. PLACEHOLDER look until ph sends IDs
+	yamikage = { -- based on Megumi (Jujutsu Kaisen), shadow summoner. Catalog IDs from ph
 		name = "Yamikage, Shadow Summoner", universe = "Cursed Arts Academy", types = { "Curse" }, rarity = "Rare", catchRate = 0.16,
 		base = { hp = 60, atk = 82, def = 52, spd = 80 }, ability = "Intimidate",
 		learnset = { { 1, "cursed_pulse" }, { 1, "dread_gaze" }, { 10, "soul_drain" }, { 18, "shadow_fang" }, { 26, "black_spark" }, { 34, "domain_collapse" } },
-		model = { skin = Color3.fromRGB(50, 40, 70), bodyColor = Color3.fromRGB(50, 40, 70), hair = 451221329, face = 7699193, shirt = 0, pants = 382537569,
-			acc = { { id = 8648380153, type = "Jacket", layered = true } }, scale = 1.1 },
+		model = { skin = Color3.fromRGB(241, 210, 180), hair = 0, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 118552233428175, type = "Hat" }, { id = 121924921438425, type = "Shirt", layered = true } }, scale = 1.0 },
 	},
 	kairo = { -- based on Goku, base form (Dragon Ball). Catalog IDs from ph
 		name = "Kairo, Rising Fist", universe = "Saga of the Rising Fist", types = { "Martial" }, rarity = "Rare", catchRate = 0.14,
