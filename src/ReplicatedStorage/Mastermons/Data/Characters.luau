@@ -277,11 +277,12 @@ C.List = {
 		model = { skin = Color3.fromRGB(50, 40, 70), bodyColor = Color3.fromRGB(50, 40, 70), hair = 451221329, face = 7699193, shirt = 0, pants = 382537569,
 			acc = { { id = 8648380153, type = "Jacket", layered = true } }, scale = 1.1 },
 	},
-	kairo = { -- based on Goku, base form (Dragon Ball). PLACEHOLDER look until ph sends the Goku IDs (hair, gi)
+	kairo = { -- based on Goku, base form (Dragon Ball). Catalog IDs from ph
 		name = "Kairo, Rising Fist", universe = "Saga of the Rising Fist", types = { "Martial" }, rarity = "Rare", catchRate = 0.14,
 		base = { hp = 66, atk = 80, def = 58, spd = 76 }, ability = "Guts",
 		learnset = { { 1, "rapid_strikes" }, { 1, "ki_blast" }, { 10, "whirlwind_kick" }, { 16, "focus" }, { 22, "iron_fist" }, { 30, "radiant_wave" } },
-		model = { skin = Color3.fromRGB(241, 194, 158), hair = 63690008, face = 7317793, shirt = 398633584, pants = 398633812, scale = 1.0 },
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 137190353488551, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 97138707442332, type = "Jacket", layered = true } }, scale = 1.0 },
 	},
 
 	-- SHADOW CAVERN -------------------------------------------------------
