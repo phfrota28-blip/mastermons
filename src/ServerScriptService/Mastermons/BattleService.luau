@@ -929,10 +929,11 @@ local function resolveTurn(b: any, action: any)
 			local success = b.rng:NextNumber() < chance
 			local shakes = success and 3 or b.rng:NextInteger(0, 2)
 			if success then
+				local isNew = not (p.dex and p.dex.owned and p.dex.owned[foe.id])
 				local where = DataService.addCharacter(player, foe.id, foe.level)
 				local list = where == "party" and p.party or p.box
 				list[#list].hp = foe.hp
-				table.insert(ev, { t = "recruit", success = true, shakes = 3, text = foe.name .. " joined your team!" .. (where == "box" and " (sent to your Box)" or "") })
+				table.insert(ev, { t = "recruit", success = true, shakes = 3, id = foe.id, isNew = isNew, text = foe.name .. " joined your team!" .. (where == "box" and " (sent to your Box)" or "") })
 				if BattleService.onRecruit then
 					BattleService.onRecruit(player, foe.id)
 				end

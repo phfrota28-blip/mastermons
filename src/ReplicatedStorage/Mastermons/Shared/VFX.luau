@@ -251,13 +251,32 @@ function VFX.damageNumber(model: Model?, text: string, color: Color3)
 	l.Text = text
 	l.TextColor3 = color
 	l.TextStrokeTransparency = 0
+	l.AnchorPoint = Vector2.new(0.5, 0.5)
+	l.Position = UDim2.fromScale(0.5, 0.5)
+	l.Size = UDim2.fromScale(0.2, 0.2)
+	l.Rotation = math.random(-8, 8)
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 3
+	stroke.Color = Color3.new(0, 0, 0)
+	stroke.Parent = l
+	local grad = Instance.new("UIGradient")
+	grad.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 200))
+	grad.Rotation = 90
+	grad.Parent = l
 	l.Parent = bb
+	bb.Size = UDim2.fromOffset(200, 80)
 	bb.Parent = holder
-	tween(bb, 0.9, { StudsOffset = bb.StudsOffset + Vector3.new(0, 3, 0) })
-	task.delay(0.5, function()
-		tween(l, 0.4, { TextTransparency = 1, TextStrokeTransparency = 1 })
+	-- pop: overshoot big, settle, float up and fade
+	tween(l, 0.14, { Size = UDim2.fromScale(1.25, 1.25) }, Enum.EasingStyle.Back)
+	task.delay(0.14, function()
+		tween(l, 0.12, { Size = UDim2.fromScale(1, 1) })
 	end)
-	Debris:AddItem(bb, 1)
+	tween(bb, 1.1, { StudsOffset = bb.StudsOffset + Vector3.new(0, 3.5, 0) })
+	task.delay(0.7, function()
+		tween(l, 0.4, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		tween(stroke, 0.4, { Transparency = 1 })
+	end)
+	Debris:AddItem(bb, 1.2)
 end
 
 ---------------------------------------------------------------------------

@@ -15,6 +15,7 @@ GameConfig.Camera = {
 
 GameConfig.Player = {
 	WalkSpeed = 22,
+	SprintSpeed = 32, -- hold Shift (or the RUN button on mobile)
 	JumpPower = 40,
 }
 

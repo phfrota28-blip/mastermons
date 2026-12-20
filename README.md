@@ -27,3 +27,12 @@ O mapa (`Workspace.World`, cerca de 15 mil peças), as arenas (`ServerStorage.Ar
 1. Instale o Rojo (CLI) e o plugin do Rojo no Studio.
 2. Nesta pasta: `rojo serve`
 3. No Studio, abra o place `animonX` e clique em **Connect** no plugin do Rojo.
+
+## Rework (dezembro 2026)
+
+Inspirado em dois vídeos de referência: *Animon* (visual de anime, batalhas cinematográficas, revelação de captura) e um jogo estilo *Pokémon Brick Bronze* (fluxo clássico de batalha, correr pelo mapa).
+
+- **Gráficos** (`Graphics.client.luau`): bloom, correção de cor, raios de sol, profundidade de campo, atmosfera e nuvens criados pelo cliente. Cada área (mesmas caixas da música em `Data.Audio`) tem sua própria cor e partículas no ar (pétalas, folhas, vaga-lumes, esporos, brasas), com transição suave. Segue o nível de efeitos das Configurações.
+- **Batalha** (`BattleUI.luau` + novo `BattleFx.luau`): tela de encontro com faixa diagonal e "VS", painéis novos com retrato, barra de HP com "dano fantasma" e tremida ao levar golpe, menus em cartões (teclas 1–4, Backspace/Q volta), cortes de câmera por cima do ombro do atacante e close no desmaio/captura, banners de CRÍTICO / SUPER EFETIVO com flash, números de dano que "estouram", tela de VITÓRIA com confete e DERROTA.
+- **Captura**: ao recrutar, revelação em fundo cósmico com raios de luz, retrato de corpo inteiro, estrelas de raridade e selo **NEW!** na primeira vez (o servidor agora envia `id` e `isNew`).
+- **Correr** (`Sprint.client.luau`): segure Shift (L3 no controle, botão RUN no celular). Velocidade em `GameConfig.Player.SprintSpeed`.
