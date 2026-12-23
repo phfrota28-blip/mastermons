@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local M = ReplicatedStorage.Mastermons
 local TypeChart = require(M.Data.TypeChart)
 local Moves = require(M.Data.Moves)
+local Characters = require(M.Data.Characters)
 local Net = require(M.Shared.Net)
 local VFX = require(M.Shared.VFX)
 local Sound = require(M.Shared.Sound)
@@ -630,14 +631,11 @@ local function finishBattle(ev: any)
 		say("You were defeated...", 1.6)
 	end
 	for _, evo in ev.evolutions or {} do
-		say("What? " .. evo.from .. " is evolving!", 1.2)
-		local flash = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 50, Parent = gui })
-		for _ = 1, 3 do
-			UI.tween(flash, 0.25, { BackgroundTransparency = 0.2 }).Completed:Wait()
-			UI.tween(flash, 0.25, { BackgroundTransparency = 1 }).Completed:Wait()
+		if evo.id and Characters.List[evo.id] then
+			BattleFx.evolve(gui, evo.fromId, evo.id)
+		else
+			say(evo.from .. " evolved into " .. evo.to .. "!", 1.8)
 		end
-		flash:Destroy()
-		say(evo.from .. " evolved into " .. evo.to .. "!", 1.8)
 	end
 	-- fade out
 	local fade = UI.new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 60, Parent = gui })
@@ -815,7 +813,8 @@ local function play(ev: any): boolean
 	elseif t == "levelup" then
 		Sound.sfx("levelUp")
 		VFX.move("buff", ev.side == 1 and rigs[1] or nil, nil, T.accent, false)
-		say(ev.text, 1)
+		BattleFx.levelUp(gui, ev)
+		say(ev.text, 1.6)
 	elseif t == "end" then
 		finishBattle(ev)
 		return true

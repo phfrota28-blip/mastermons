@@ -548,13 +548,15 @@ local function grantXp(b: any, defeated: any, ev: { any })
 			table.insert(ev, { t = "msg", text = c.name .. " gained " .. amount .. " XP!" })
 			while m.level < 100 and m.xp >= BattleMath.xpForLevel(m.level + 1) do
 				local oldMoves = Characters.movesAtLevel(m.id, m.level)
+				local before = BattleMath.stats(m.id, m.level)
 				m.level += 1
 				local st = BattleMath.stats(m.id, m.level)
 				local ratio = c.hp / c.maxHp
 				c.level, c.stats, c.maxHp = m.level, st, st.hp
 				c.hp = math.max(1, math.floor(st.hp * ratio))
 				c.moves = Characters.movesAtLevel(m.id, m.level)
-				table.insert(ev, { t = "levelup", text = c.name .. " grew to level " .. m.level .. "!", side = 1, index = table.find(b.sides[1].team, c) })
+				table.insert(ev, { t = "levelup", text = c.name .. " grew to level " .. m.level .. "!", side = 1, index = table.find(b.sides[1].team, c),
+					id = m.id, level = m.level, before = before, after = st })
 				for _, mid in c.moves do
 					if not table.find(oldMoves, mid) then
 						table.insert(ev, { t = "msg", text = c.name .. " learned " .. Moves[mid].name .. "!" })
@@ -572,10 +574,11 @@ local function evolveParty(player: Player): { any }
 		local c = Characters.List[m.id]
 		if c.evolvesTo and m.level >= c.evolvesTo.level then
 			local from = c.name
+			local fromId = m.id
 			m.id = c.evolvesTo.id
 			p.dex.owned[m.id] = true
 			p.dex.seen[m.id] = true
-			table.insert(out, { from = from, to = Characters.List[m.id].name, id = m.id })
+			table.insert(out, { from = from, to = Characters.List[m.id].name, id = m.id, fromId = fromId })
 		end
 	end
 	return out

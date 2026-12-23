@@ -257,4 +257,134 @@ function BattleFx.reveal(gui: ScreenGui?, charId: string, isNew: boolean?)
 	root:Destroy()
 end
 
+---------------------------------------------------------------------------
+-- Evolution: the old form glows white, flickers between both silhouettes faster and faster,
+-- bursts into light and the new form is revealed with its name.
+---------------------------------------------------------------------------
+function BattleFx.evolve(gui: ScreenGui?, fromId: string?, toId: string)
+	local to = Characters.List[toId]
+	if not gui or not to then
+		return
+	end
+	local color = TypeChart.color(to.types[1])
+	local root = UI.new("Frame", { BackgroundColor3 = Color3.fromRGB(10, 12, 26), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 80, Parent = gui },
+		{ UI.new("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(10, 12, 26)), ColorSequenceKeypoint.new(0.5, color:Lerp(Color3.new(0, 0, 0), 0.6)), ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 12, 26)) }), Rotation = 90 }) })
+	tween(root, 0.4, { BackgroundTransparency = 0 })
+	local burst = sunburst(root, color, 81, { Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromScale(0.9, 0.9), GroupTransparency = 1 })
+	task.spawn(function()
+		while burst.Parent do
+			tween(burst, 5, { Rotation = burst.Rotation + 360 }, Enum.EasingStyle.Linear).Completed:Wait()
+		end
+	end)
+	local function card(id: string): GuiObject
+		local c = UI.portrait(id, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromScale(0.5, 0.5),
+			SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundTransparency = 1, ZIndex = 82, Parent = root }, true)
+		return c
+	end
+	local oldCard = fromId and Characters.List[fromId] and card(fromId) or nil
+	local newCard = card(toId)
+	newCard.Visible = false
+	-- white silhouettes (ViewportFrame tint)
+	local function tint(c: GuiObject?, white: boolean)
+		if c and c:IsA("ViewportFrame") then
+			(c :: ViewportFrame).ImageColor3 = white and Color3.new(1, 1, 1) or Color3.new(1, 1, 1)
+			;(c :: ViewportFrame).Ambient = white and Color3.new(1, 1, 1) or Color3.fromRGB(200, 200, 210)
+			;(c :: ViewportFrame).LightColor = white and Color3.new(1, 1, 1) or Color3.new(1, 1, 1)
+		end
+	end
+	local glow = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45),
+		Size = UDim2.fromScale(0.3, 0.3), SizeConstraint = Enum.SizeConstraint.RelativeYY, ZIndex = 83, Parent = root }, { UI.corner(1000) })
+	local text = UI.new("TextLabel", { Text = "What? " .. (fromId and Characters.List[fromId] and string.split(Characters.List[fromId].name, ",")[1] or "") .. " is evolving!",
+		Font = T.title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0, AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.82), Size = UDim2.fromScale(0.6, 0.07), ZIndex = 84, Parent = root })
+	task.wait(0.8)
+	tint(oldCard, true)
+	tint(newCard, true)
+	Sound.sfx("power", 0.7)
+	tween(glow, 1.2, { BackgroundTransparency = 0.55, Size = UDim2.fromScale(0.55, 0.55) })
+	-- flicker between the two forms, faster and faster
+	local delay = 0.32
+	local showNew = false
+	for _ = 1, 14 do
+		showNew = not showNew
+		if oldCard then
+			oldCard.Visible = not showNew
+		end
+		newCard.Visible = showNew
+		Sound.sfx("click", showNew and 1.3 or 1)
+		task.wait(delay)
+		delay = math.max(0.05, delay * 0.8)
+	end
+	-- burst!
+	if oldCard then
+		oldCard:Destroy()
+	end
+	newCard.Visible = true
+	tint(newCard, false)
+	Sound.sfx("levelUp")
+	local flash = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromScale(1, 1), ZIndex = 90, Parent = root })
+	tween(flash, 0.7, { BackgroundTransparency = 1 })
+	tween(glow, 0.5, { BackgroundTransparency = 1, Size = UDim2.fromScale(1.4, 1.4) })
+	tween(burst, 0.5, { GroupTransparency = 0.25 })
+	UI.stroke(color, 5, 0).Parent = newCard
+	newCard.Size = UDim2.fromScale(0.4, 0.4)
+	tween(newCard, 0.4, { Size = UDim2.fromScale(0.56, 0.56) }, Enum.EasingStyle.Back)
+	text.Text = "Evolved into " .. string.upper(string.split(to.name, ",")[1]) .. "!"
+	local sub = UI.new("TextLabel", { Text = to.name, Font = T.body, TextScaled = true, TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.4), AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.88), Size = UDim2.fromScale(0.5, 0.035), ZIndex = 84, Parent = root })
+	local _ = sub
+	task.wait(2.4)
+	tween(root, 0.4, { BackgroundTransparency = 1 })
+	for _, d in root:GetDescendants() do
+		if d:IsA("TextLabel") then
+			tween(d, 0.3, { TextTransparency = 1 })
+		elseif d:IsA("CanvasGroup") then
+			tween(d, 0.3, { GroupTransparency = 1 })
+		elseif d:IsA("ViewportFrame") then
+			tween(d, 0.3, { ImageTransparency = 1 })
+		end
+	end
+	task.wait(0.45)
+	root:Destroy()
+end
+
+---------------------------------------------------------------------------
+-- Level up: a card slides in with the portrait and every stat's gain
+---------------------------------------------------------------------------
+function BattleFx.levelUp(gui: ScreenGui?, ev: any)
+	if not gui or not ev.before or not ev.after then
+		return
+	end
+	local c = Characters.List[ev.id]
+	local color = c and TypeChart.color(c.types[1]) or T.accent
+	local card = UI.new("Frame", { BackgroundColor3 = T.bg, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 360, 0.42, 0), Size = UDim2.fromOffset(320, 210), ZIndex = 60, Parent = gui },
+		{ UI.corner(16), UI.stroke(T.accent, 3, 0) })
+	tween(card, 0.35, { Position = UDim2.new(1, -24, 0.42, 0) }, Enum.EasingStyle.Back)
+	if c then
+		UI.portrait(ev.id, { Size = UDim2.fromOffset(70, 70), Position = UDim2.fromOffset(14, 14), ZIndex = 61, Parent = card })
+	end
+	UI.new("TextLabel", { Text = "LEVEL UP!", Font = T.title, TextScaled = true, TextColor3 = T.accent, TextXAlignment = Enum.TextXAlignment.Left,
+		Size = UDim2.fromOffset(210, 34), Position = UDim2.fromOffset(96, 14), ZIndex = 61, Parent = card })
+	UI.new("TextLabel", { Text = (c and string.split(c.name, ",")[1] or "") .. "  ·  Lv " .. tostring(ev.level or ""), Font = T.title, TextScaled = true, TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.4),
+		TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(210, 24), Position = UDim2.fromOffset(96, 50), ZIndex = 61, Parent = card })
+	local rows = { { "HP", "hp" }, { "ATK", "atk" }, { "DEF", "def" }, { "SPD", "spd" } }
+	for i, r in rows do
+		local y = 92 + (i - 1) * 27
+		local a, b = ev.before[r[2]] or 0, ev.after[r[2]] or 0
+		UI.new("TextLabel", { Text = r[1], Font = T.title, TextSize = 18, TextColor3 = T.muted, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(60, 24), Position = UDim2.fromOffset(18, y), ZIndex = 61, Parent = card })
+		local val = UI.new("TextLabel", { Text = tostring(a), Font = T.title, TextSize = 20, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(90, 24), Position = UDim2.fromOffset(110, y), ZIndex = 61, Parent = card })
+		local gain = UI.new("TextLabel", { Text = "+" .. (b - a), Font = T.title, TextSize = 20, TextColor3 = T.good, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(80, 24), Position = UDim2.fromOffset(214, y), ZIndex = 61, Parent = card })
+		task.delay(0.35 + i * 0.12, function()
+			tween(gain, 0.2, { TextTransparency = 0 })
+			task.wait(0.5)
+			val.Text = tostring(b)
+			val.TextColor3 = T.good
+		end)
+	end
+	task.delay(1.55, function()
+		tween(card, 0.25, { Position = UDim2.new(1, 360, 0.42, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In).Completed:Wait()
+		card:Destroy()
+	end)
+end
+
 return BattleFx

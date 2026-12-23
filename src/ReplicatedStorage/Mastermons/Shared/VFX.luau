@@ -161,15 +161,23 @@ function VFX.playKeyframes(model: Model?, name: string, onMarker: ((string) -> (
 	if not next(motors) then
 		return nil
 	end
-	-- pause the idle loop so it doesn't fight the pose
+	-- fade the idle loop out so it doesn't fight the pose (and back in afterwards)
 	local paused = {}
 	local hum = model:FindFirstChildOfClass("Humanoid")
 	local animator = hum and hum:FindFirstChildOfClass("Animator")
 	if animator then
 		for _, tr in animator:GetPlayingAnimationTracks() do
-			tr:Stop(0.05)
+			tr:Stop(0.15)
 			table.insert(paused, tr)
 		end
+	end
+	local frames, values = anim.frames, anim.values
+	local n = #frames
+	local BLEND_IN, BLEND_OUT = 0.12, 0.18
+	-- Catmull-Rom through the keyframes: smooth velocity across keys instead of linear "robot" segments
+	local function cubic(p0: number, p1: number, p2: number, p3: number, t: number): number
+		local t2, t3 = t * t, t * t * t
+		return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
 	end
 	local fired = {}
 	local t0 = os.clock()
@@ -192,7 +200,7 @@ function VFX.playKeyframes(model: Model?, name: string, onMarker: ((string) -> (
 			end
 			for _, tr in paused do
 				if tr.Looped then
-					tr:Play(0.2)
+					tr:Play(0.25)
 				end
 			end
 			done:Fire()
@@ -200,14 +208,24 @@ function VFX.playKeyframes(model: Model?, name: string, onMarker: ((string) -> (
 			return
 		end
 		local f = t * anim.rate + 1
-		local i = math.floor(f)
-		local alpha = f - i
-		local A = anim.frames[math.min(i, #anim.frames)]
-		local B = anim.frames[math.min(i + 1, #anim.frames)]
-		for part, cf in A do
+		local i = math.clamp(math.floor(f), 1, n)
+		local alpha = math.clamp(f - i, 0, 1)
+		-- weight eases the pose in from the rest pose and back out at the end
+		local w = math.min(1, t / BLEND_IN, (anim.length - t) / BLEND_OUT)
+		w = w * w * (3 - 2 * w)
+		local i0, i2, i3 = math.max(i - 1, 1), math.min(i + 1, n), math.min(i + 2, n)
+		for part, _ in frames[i] do
 			local m = motors[part]
 			if m then
-				m.Transform = cf:Lerp(B[part], alpha)
+				local cf: CFrame
+				if values then
+					local a, b, c, d = values[i0][part], values[i][part], values[i2][part], values[i3][part]
+					cf = CFrame.new(cubic(a[1], b[1], c[1], d[1], alpha), cubic(a[2], b[2], c[2], d[2], alpha), cubic(a[3], b[3], c[3], d[3], alpha))
+						* CFrame.Angles(cubic(a[4], b[4], c[4], d[4], alpha), cubic(a[5], b[5], c[5], d[5], alpha), cubic(a[6], b[6], c[6], d[6], alpha))
+				else
+					cf = frames[i][part]:Lerp(frames[i2][part], alpha)
+				end
+				m.Transform = w >= 1 and cf or CFrame.identity:Lerp(cf, w)
 			end
 		end
 	end)
