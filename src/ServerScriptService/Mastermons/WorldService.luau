@@ -197,7 +197,7 @@ local function battleNpc(kind: string)
 				return
 			end
 		end
-		BattleService.start(player, { kind = kind, enemies = npc.team, npcId = id, zone = kind == "boss" and "cavern" or npc.arena })
+		BattleService.start(player, { kind = kind, enemies = npc.team, npcId = id, zone = npc.arena or (kind == "boss" and "cavern" or nil) })
 	end
 end
 handlers.trainer = battleNpc("trainer")
@@ -1057,6 +1057,13 @@ local function spawnNpc(id: string, npc: any, markers: Instance, folder: Instanc
 		return
 	end
 	rig.Name = id
+	if npc.model.noFace then
+		local head = rig:FindFirstChild("Head")
+		local decal = head and head:FindFirstChildOfClass("Decal")
+		if decal then
+			decal:Destroy()
+		end
+	end
 	local base = marker.CFrame * CFrame.new(0, -marker.Size.Y / 2, 0)
 	RigFactory.place(rig, base)
 	local root = rig:FindFirstChild("HumanoidRootPart") :: BasePart
@@ -1071,7 +1078,7 @@ local function spawnNpc(id: string, npc: any, markers: Instance, folder: Instanc
 	prompt.Triggered:Connect(function(player)
 		interact(player, id)
 	end)
-	nameTag(root, npc.name, ROLE_TAG[npc.role], npc.role == "boss" and Color3.fromRGB(255, 90, 90) or nil)
+	nameTag(root, npc.name, npc.tag or ROLE_TAG[npc.role], npc.role == "boss" and Color3.fromRGB(255, 90, 90) or nil)
 	rig.Parent = folder
 	if npc.sight then
 		sightNpcs[id] = { rig = rig, home = rig:GetPivot(), npc = npc }

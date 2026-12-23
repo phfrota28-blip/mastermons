@@ -134,7 +134,8 @@ local function buildArena(b: any)
 	local templates = game:GetService("ServerStorage"):FindFirstChild("ArenaTemplates")
 	-- an encounter zone can borrow another arena (e.g. echo_cave -> cavern)
 	local enc = b.zone and World.Encounters[b.zone]
-	local key = (b.kind == "boss" and "boss") or (enc and enc.arena) or b.zone or "forest"
+	local bossNpc = b.kind == "boss" and b.npcId and World.NPCs[b.npcId]
+	local key = (b.kind == "boss" and (bossNpc and bossNpc.arena or "boss")) or (enc and enc.arena) or b.zone or "forest"
 	local template = templates and (templates:FindFirstChild(key) or templates:FindFirstChild("forest"))
 	if template then
 		local m = template:Clone()
@@ -249,6 +250,8 @@ local function spawnRig(b: any, side: number)
 					table.insert(acc, a)
 				end
 				model.acc = acc
+			elseif k == "accSet" then
+				model.acc = v -- replaces every accessory (full body changes)
 			else
 				model[k] = v
 			end
@@ -300,6 +303,14 @@ local function spawnRig(b: any, side: number)
 		end
 	end
 	rig.Parent = b.arena
+	-- a boss that is an Animon itself (npc.selfId) leaves the trainer spot when he steps in to fight
+	local npc = side == 2 and b.npcId and World.NPCs[b.npcId]
+	if npc and npc.selfId == c.id then
+		local waiting = b.arena:FindFirstChild("Trainer2")
+		if waiting then
+			game:GetService("Debris"):AddItem(waiting, 1.5)
+		end
+	end
 end
 
 local function spawnTrainers(b: any)
@@ -485,7 +496,7 @@ local function doMove(b: any, side: number, moveId: string, ev: { any }, tside: 
 		d.formTurns = 99
 		spawnRig(b, dside)
 		table.insert(ev, { t = "transform", side = dside, name = rc.rage.name, color = rc.rage.color, energy = d.energy,
-			text = d.name .. " is furious! " .. rc.rage.name .. " activated!" })
+			text = rc.rage.text or (d.name .. " is furious! " .. rc.rage.name .. " activated!") })
 	end
 	if d.hp <= 0 then
 		table.insert(ev, { t = "faint", side = dside, text = (isFoeSide(dside) and (b.kind == "wild" and "The wild " or "Foe ") or (dside == 3 and b.duo and (b.duo.allyName .. "'s ") or "")) .. d.name .. " was defeated!" })
@@ -749,7 +760,9 @@ local function checkFaints(b: any, ev: { any }): boolean
 			b.sides[2].active = nextIdx
 			spawnRig(b, 2)
 			local n = active(b, 2)
-			table.insert(ev, { t = "switch", side = 2, text = (b.npcId and World.NPCs[b.npcId].name or "Foe") .. " sent out " .. n.name .. "!" })
+			local npc = b.npcId and World.NPCs[b.npcId]
+			local stepsIn = npc and npc.selfId == n.id and npc.stepInText
+			table.insert(ev, { t = "switch", side = 2, text = stepsIn or (b.npcId and World.NPCs[b.npcId].name or "Foe") .. " sent out " .. n.name .. "!" })
 		else
 			finish(b, "win", ev)
 			return true
@@ -1154,7 +1167,7 @@ function BattleService.start(player: Player, opts: any): boolean
 	elseif b.duo then
 		opener = b.duo.foeName .. " and " .. b.duo.foe2Name .. " want to battle! They send out " .. foes[1].name .. " and " .. b.duo.foes2[1].name .. "!"
 	elseif b.kind == "boss" then
-		opener = World.NPCs[b.npcId].name .. " blocks your path! He sends out " .. foes[1].name .. "!"
+		opener = World.NPCs[b.npcId].opener or World.NPCs[b.npcId].name .. " blocks your path! He sends out " .. foes[1].name .. "!"
 	else
 		opener = World.NPCs[b.npcId].name .. " wants to battle! They send out " .. foes[1].name .. "!"
 	end

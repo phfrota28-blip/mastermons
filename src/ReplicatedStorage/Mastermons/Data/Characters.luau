@@ -315,6 +315,29 @@ C.List = {
 			acc = { { id = 119000672977067, type = "Hat" }, { id = 114584857195629, type = "Shirt", layered = true } }, scale = 1.05 },
 	},
 
+	-- AMAZON TRAIL (Route 5, past Redbrook City) --------------------------
+	kibaryu = { -- a raptor made by Kyoryu's Scary Monsters power. Catalog bundle 188772407256186 (body) + tail 80686840514776
+		name = "Kibaryu, Scary Raptor", universe = "Bizarre Star Saga", types = { "Curse" }, rarity = "Uncommon", catchRate = 0.25,
+		base = { hp = 58, atk = 78, def = 50, spd = 86 }, ability = "Swift",
+		learnset = { { 1, "tackle" }, { 1, "raptor_pounce" }, { 12, "dread_gaze" }, { 20, "raptor_bite" }, { 30, "dino_claw" } },
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 0, face = 0, shirt = 0, pants = 0, noFace = true, scale = 1.25,
+			body = { Head = 110253357070161, Torso = 134551756954009, LeftArm = 71962073159384, RightArm = 116187539249108, LeftLeg = 114107509322825, RightLeg = 82980804566668 },
+			acc = { { id = 80686840514776, type = "Waist" } } },
+	},
+	kyoryu = { -- based on Diego Brando (JoJo: Steel Ball Run). Mini boss of the Amazon Trail; joins the team after losing to you.
+		-- Catalog look picked by Claude: hat + hair 102887919137677, face 131577113798293, outfit 123736651866990.
+		-- Rage = Scary Monsters: at half HP he turns into a dinosaur (bundle 124528995297984, crest 115573542163291, tail 107493223100236)
+		name = "Kyoryu, Dino Jockey", universe = "Bizarre Star Saga", types = { "Curse", "Martial" }, rarity = "Rare", catchRate = 0,
+		base = { hp = 82, atk = 92, def = 66, spd = 92 }, ability = "Rage",
+		learnset = { { 1, "rapid_strikes" }, { 1, "raptor_pounce" }, { 14, "dread_gaze" }, { 22, "raptor_bite" }, { 30, "dino_claw" }, { 40, "jurassic_stampede" } },
+		model = { skin = Color3.fromRGB(241, 205, 175), hair = 102887919137677, face = 0, shirt = 0, pants = 0, noFace = true, scale = 1.05,
+			acc = { { id = 123736651866990, type = "Jacket", layered = true }, { id = 131577113798293, type = "Face" } } },
+		rage = { name = "Scary Monsters", text = "Kyoryu's body is changing... SCARY MONSTERS! He became a dinosaur!",
+			mult = { atk = 1.35, spd = 1.35, def = 1 }, color = Color3.fromRGB(70, 220, 200),
+			look = { hair = 115573542163291, scale = 1.45, accSet = { { id = 107493223100236, type = "Back" } },
+				body = { Head = 91943162763289, Torso = 84056867222092, LeftArm = 118601980459647, RightArm = 85323678240680, LeftLeg = 101893848856275, RightLeg = 131183881120951 } } },
+	},
+
 	-- BOSS (not recruitable) ----------------------------------------------
 }
 

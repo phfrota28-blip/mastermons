@@ -47,6 +47,8 @@ local LOOKS: { [string]: Look } = {
 	ember = { tint = Color3.fromRGB(255, 228, 205), sat = 0.22, contrast = 0.14, bright = 0, haze = 1.8, hazeColor = Color3.fromRGB(255, 180, 140), density = 0.3, bloom = 0.7, ambient = Color3.fromRGB(150, 110, 100), fx = "embers" },
 	route3 = { tint = Color3.fromRGB(255, 246, 236), sat = 0.2, contrast = 0.1, bright = 0.02, haze = 1.3, hazeColor = Color3.fromRGB(220, 220, 250), density = 0.25, bloom = 0.55, ambient = Color3.fromRGB(125, 125, 145), fx = "petals" },
 	kaze = { tint = Color3.fromRGB(255, 236, 244), sat = 0.24, contrast = 0.08, bright = 0.03, haze = 1.4, hazeColor = Color3.fromRGB(255, 215, 235), density = 0.26, bloom = 0.65, ambient = Color3.fromRGB(140, 120, 140), fx = "petals" },
+	-- Amazon Trail: humid green light, mist between the trees, fireflies
+	amazon = { tint = Color3.fromRGB(238, 255, 226), sat = 0.24, contrast = 0.14, bright = 0, haze = 2.2, hazeColor = Color3.fromRGB(180, 225, 190), density = 0.33, bloom = 0.6, ambient = Color3.fromRGB(100, 132, 108), fx = "fireflies" },
 }
 
 -- used while the starter ceremony plays in its cosmic void (player attribute "CosmicScene")

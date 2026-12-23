@@ -32,6 +32,10 @@ function AvatarBuilder.fromModel(model: any, base: HumanoidDescription?): Humano
 	d.Shirt = model.shirt or 0
 	d.Pants = model.pants or 0
 	d.GraphicTShirt = model.tshirt or 0
+	-- body = { Head=, Torso=, LeftArm=, RightArm=, LeftLeg=, RightLeg= }: body part asset ids of a catalog bundle (e.g. a dinosaur)
+	for partName, id in model.body or {} do
+		(d :: any)[partName] = id
+	end
 
 	local list = {}
 	local order = 1

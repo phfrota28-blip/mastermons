@@ -109,6 +109,12 @@ local Moves = {
 	lightning_blade = { name = "Lightning Blade", type = "Lightning", power = 100, accuracy = 95, energy = 40, vfx = "strike", effect = { crit = 0.2 } },
 	heavenly_judgment = { name = "Heavenly Judgment", type = "Lightning", power = 120, accuracy = 85, energy = 55, vfx = "beam" },
 
+	-- Amazon Trail: Kyoryu and his raptors
+	raptor_pounce = { name = "Raptor Pounce", type = "Martial", power = 50, accuracy = 100, energy = 0, vfx = "strike", effect = { priority = 1 } },
+	raptor_bite = { name = "Raptor Bite", type = "Curse", power = 70, accuracy = 95, energy = 20, vfx = "strike", effect = { drain = 0.3 } },
+	dino_claw = { name = "Dino Claw", type = "Martial", power = 85, accuracy = 95, energy = 25, vfx = "slash", effect = { crit = 0.25 } },
+	jurassic_stampede = { name = "Jurassic Stampede", type = "Curse", power = 115, accuracy = 90, energy = 50, vfx = "titan_charge" },
+
 	-- Spirit
 	soul_edge = { name = "Soul Edge", type = "Spirit", power = 60, accuracy = 100, energy = 0, vfx = "slash" },
 	phantom_barrage = { name = "Phantom Barrage", type = "Spirit", power = 85, accuracy = 95, energy = 30, vfx = "barrage" },

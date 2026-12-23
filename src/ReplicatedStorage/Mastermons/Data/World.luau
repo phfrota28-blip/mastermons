@@ -42,6 +42,10 @@ World.Encounters = {
 	echo_cave = { name = "Echo Cave", arena = "cavern", rate = 0.12, levels = { 23, 27 }, table = {
 		{ id = "iwagane", weight = 34 }, { id = "kurumi", weight = 30 }, { id = "yamikage", weight = 26 }, { id = "kairo", weight = 10 },
 	} },
+	-- Route 5: the Amazon Trail, the rainforest east of Redbrook City
+	amazon = { name = "Amazon Trail", rate = 0.16, levels = { 30, 34 }, table = {
+		{ id = "kodama", weight = 26 }, { id = "tobi", weight = 18 }, { id = "kurumi", weight = 14 }, { id = "kaya", weight = 14 }, { id = "spark_hunter", weight = 6 }, { id = "kaisa", weight = 10 }, { id = "kibaryu", weight = 12 },
+	} },
 	grove = { name = "Hidden Grove", rate = 0.05, levels = { 16, 18 }, table = {
 		{ id = "leo", weight = 100 },
 	} },
@@ -460,6 +464,48 @@ World.NPCs = {
 		lines = { "Yahahaha! I am Raiden, the god of this Volt Gym!", "Kneel before the thunder... or try to beat it!" },
 		winLines = { "Impossible! A mortal beat a god?!", "Hmph. Take the Volt Badge. You earned it." },
 		beatenLines = { "Even gods can lose. Don't let it go to your head." } },
+	-- ROUTE 5: AMAZON TRAIL (rainforest past the east gate of Redbrook City)
+	amz_guide = { name = "Explorer Iara", role = "talk", marker = "AmzGuide",
+		model = { skin = Color3.fromRGB(170, 116, 80), hair = 451221329, face = 7699174, shirt = 398634295, pants = 382537950, scale = 0.95 },
+		lines = { "Welcome to the Amazon Trail! The river winds through the whole forest, so just follow the bridges.", "The Animons in the tall grass here are around level 30 to 34. A ranger has a camp by the river if you need rest.", "One more thing... see those three-toed footprints? They weren't here last month." } },
+	amz_caua = { name = "Jungle Kid Caua", role = "trainer", arena = "amazon", sight = 18, marker = "AmzTrainer1",
+		model = { skin = Color3.fromRGB(204, 142, 105), hair = 7193442167, face = 7317793, shirt = 382538059, pants = 382537806, scale = 0.85 },
+		team = { { id = "tobi", level = 31 }, { id = "kodama", level = 32 } },
+		lines = { "I know every tree in this forest! You'll never beat me here!" },
+		winLines = { "Okay, maybe I don't know EVERY tree..." },
+		beatenLines = { "The giant lily pads can hold a kid like me. Don't tell my mom!" } },
+	amz_fisher = { name = "River Fisher Raoni", role = "trainer", arena = "amazon", sight = 18, marker = "AmzTrainer2",
+		model = { skin = Color3.fromRGB(170, 116, 80), hair = 0, face = 144075659, shirt = 398635081, pants = 382537950, scale = 1.05, acc = { { id = 607702162, type = "Hat" } } },
+		team = { { id = "kaya", level = 32 }, { id = "kaisa", level = 33 }, { id = "nokogiri", level = 33 } },
+		lines = { "This river feeds the whole forest. Let me show you its strength!" },
+		winLines = { "Swept away like a leaf..." },
+		beatenLines = { "You can fish from the little pier by the camp. Patience, friend." } },
+	amz_ranger = { name = "Ranger Jaci", role = "healer", marker = "AmzRanger",
+		model = { skin = Color3.fromRGB(204, 142, 105), hair = 14375799544, face = 144075659, shirt = 398634295, pants = 382537950, scale = 0.95, acc = { { id = 607702162, type = "Hat" } } },
+		lines = { "Sit by the fire and rest. There... your team is fully restored!" } },
+	amz_botanist = { name = "Botanist Flora", role = "trainer", arena = "amazon", sight = 18, marker = "AmzTrainer3",
+		model = { skin = Color3.fromRGB(255, 224, 196), hair = 91359342577431, face = 7699174, shirt = 398635081, pants = 398635338, scale = 0.95 },
+		team = { { id = "kurumi", level = 33 }, { id = "spark_hunter", level = 34 } },
+		lines = { "Careful where you step! That orchid is one of a kind. Now you owe me a battle!" },
+		winLines = { "Beautiful... like a flower in bloom." },
+		beatenLines = { "Something has been clawing the trees near the old ruins. Something big." } },
+	amz_tracker = { name = "Tracker Ubira", role = "trainer", arena = "amazon", sight = 18, marker = "AmzTrainer4",
+		model = { skin = Color3.fromRGB(170, 116, 80), hair = 73146410386157, face = 31117267, shirt = 398633584, pants = 398633812, scale = 1.1 },
+		team = { { id = "kibaryu", level = 33 }, { id = "kodama", level = 34 }, { id = "hibana", level = 34 } },
+		lines = { "Stop. The tracks end at the ruins ahead, and what made them is still there.", "If you can't beat me, you won't last a second against him." },
+		winLines = { "Good. You might actually survive this." },
+		beatenLines = { "A man in a jockey hat walked into those ruins. Only a dinosaur walked out." } },
+	-- MINI BOSS: he is an Animon himself (selfId), so he waits behind his raptors and then steps in
+	amz_kyoryu = { name = "Kyoryu", role = "boss", tag = "MINI BOSS", arena = "amazon", marker = "AmzBoss", selfId = "kyoryu", -- based on Diego Brando (Steel Ball Run)
+		model = { skin = Color3.fromRGB(241, 205, 175), hair = 102887919137677, face = 0, shirt = 0, pants = 0, noFace = true, scale = 1.05,
+			acc = { { id = 123736651866990, type = "Jacket", layered = true }, { id = 131577113798293, type = "Face" } } },
+		team = { { id = "kibaryu", level = 34 }, { id = "kibaryu", level = 35 }, { id = "kyoryu", level = 38 } },
+		opener = "Kyoryu whistles... a Scary Raptor jumps out of the ruins!",
+		stepInText = "Kyoryu cracks his neck and steps in himself!",
+		lines = { "You followed my tracks all the way here? How reckless.", "I'm Kyoryu. Everything in this jungle runs, hunts and bites for me.", "I always finish first. Let me show you why!" },
+		winLines = { "Beaten... at my own race?!", "Hmph. I only run with winners. From now on, that's you." },
+		beatenLines = { "The raptors still want a rematch. So do I." },
+		reward = { character = { id = "kyoryu", level = 36 } }, rewardText = "Kyoryu joined you!" },
 }
 
 -- goal types: choose_starter | defeat_wild (zone optional) | recruit | defeat_npc | talk
@@ -527,6 +573,8 @@ World.Quests = {
 		goal = { type = "talk", npc = "city_mayor" }, reward = { items = { RecruitScroll = 5, TrainingScroll = 2 } } },
 	{ id = "volt_badge", title = "The Volt Badge", desc = "The Volt Gym is inside the Redbrook clock tower. Enter City Hall, beat both gym students and defeat Gym Leader Raiden.",
 		goal = { type = "defeat_npc", npc = "gym_leader_raiden" }, reward = { items = { Potion = 5, TrainingScroll = 5 } } },
+	{ id = "amazon_trail", title = "Tracks in the Amazon", desc = "Leave Redbrook City through the east gate downtown, follow the Amazon Trail and face whoever left the footprints at the ruins.",
+		goal = { type = "defeat_npc", npc = "amz_kyoryu" }, reward = { items = { RecruitScroll = 5, TrainingScroll = 5 } } },
 }
 
 World.Starters = { "riku", "rensuke", "kuro" }
@@ -552,6 +600,7 @@ World.TravelSpots = {
 	{ healer = "kaze_healer", name = "Kaze Village" },
 	{ healer = "r4_ranger", name = "Route 4 Plateau" },
 	{ healer = "city_healer", name = "Redbrook City" },
+	{ healer = "amz_ranger", name = "Amazon Trail Camp" },
 }
 
 function World.questIndex(id: string): number?

@@ -18,6 +18,7 @@ Audio.Music = {
 	ember = { id = 1839223134, volume = 0.3 }, -- "Future Victory" (APM)
 	route3 = { id = 1836269417, volume = 0.35 }, -- "Glory Skies" (APM)
 	kaze = { id = 9044851079, volume = 0.35 }, -- "Vaggvisa" flute lullaby (APM)
+	amazon = { id = 1835780881, volume = 0.35 }, -- "Jungle Adventure" (APM)
 
 	battle_wild = { id = 1837301451, volume = 0.4 }, -- "Epic Battle Simulator" (APM)
 	battle_trainer = { id = 1842925663, volume = 0.4 }, -- "Pirate Battle" (APM)
@@ -36,6 +37,7 @@ Audio.Areas = {
 	{ "ember", Vector2.new(-320, -805), Vector2.new(345, -500) },
 	{ "route3", Vector2.new(-160, -1062), Vector2.new(160, -805) },
 	{ "kaze", Vector2.new(-160, -1280), Vector2.new(160, -1062) },
+	{ "amazon", Vector2.new(908, -1180), Vector2.new(1172, -690) },
 }
 Audio.DefaultArea = "village"
 

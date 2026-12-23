@@ -31,6 +31,9 @@
       },
       "CityKit": {
         "$path": "src/ServerStorage/CityKit.luau"
+      },
+      "JungleKit": {
+        "$path": "src/ServerStorage/JungleKit.luau"
       }
     },
     "StarterPlayer": {
