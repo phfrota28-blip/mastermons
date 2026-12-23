@@ -195,7 +195,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local blocked = player:GetAttribute("InBattle") or player:GetAttribute("InDialog") or player:GetAttribute("Customizing")
-		or Settings.vfx <= 0 or not root or not hum or workspace:FindFirstChild("StarterCeremony")
+		or Settings.vfx <= 0 or Settings.questArrow == false or not root or not hum or workspace:FindFirstChild("StarterCeremony")
 	local goal = (not blocked and root) and targetPos(root.Position) or nil
 	if not goal or not root or not hum then
 		hideAll()

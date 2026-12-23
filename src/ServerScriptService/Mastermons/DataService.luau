@@ -246,7 +246,7 @@ function DataService.push(player: Player)
 		party = party,
 		box = box,
 		items = p.items,
-		quest = q and { title = q.title, desc = q.desc, progress = p.quest.progress, count = q.goal.count, targets = questTargets(p, q) } or nil,
+		quest = q and { id = q.id, title = q.title, desc = q.desc, progress = p.quest.progress, count = q.goal.count, targets = questTargets(p, q) } or nil,
 		travel = (function()
 			local t = {}
 			local visited = p.flags and p.flags.healers or {}

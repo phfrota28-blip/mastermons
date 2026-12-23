@@ -4,7 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = {}
 
-local EVENTS = { "Profile", "PreviewAvatar", "Dialog", "DialogChoice", "Battle", "BattleAction", "Notify", "OpenCustomize", "ClientReady", "StarterPick", "StarterChoose", "SaveSettings", "FishStart", "FishReel", "FishEnd", "BadgeGet", "LearnMove" }
+local EVENTS = { "Profile", "PreviewAvatar", "Dialog", "DialogChoice", "Battle", "BattleAction", "Notify", "OpenCustomize", "ClientReady", "StarterPick", "StarterChoose", "SaveSettings", "FishStart", "FishReel", "FishEnd", "BadgeGet", "LearnMove", "HealFx" }
 local FUNCTIONS = { "SaveAvatar", "TeamAction", "RedeemCode", "FastTravel" }
 
 local folder: Folder

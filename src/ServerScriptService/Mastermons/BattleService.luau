@@ -551,13 +551,15 @@ local function grantXp(b: any, defeated: any, ev: { any })
 			table.insert(ev, { t = "msg", text = c.name .. " gained " .. amount .. " XP!", xp = true })
 			while m.level < 100 and m.xp >= BattleMath.xpForLevel(m.level + 1) do
 				MoveLearn.lock(m)
+				local before = BattleMath.stats(m.id, m.level)
 				m.level += 1
 				local st = BattleMath.stats(m.id, m.level)
 				local ratio = c.hp / c.maxHp
 				c.level, c.stats, c.maxHp = m.level, st, st.hp
 				c.hp = math.max(1, math.floor(st.hp * ratio))
 				local index = table.find(b.sides[1].team, c)
-				table.insert(ev, { t = "levelup", text = c.name .. " grew to level " .. m.level .. "!", side = 1, index = index, xp = true, important = true })
+				table.insert(ev, { t = "levelup", text = c.name .. " grew to level " .. m.level .. "!", side = 1, index = index, xp = true, important = true,
+					id = m.id, level = m.level, before = before, after = st })
 				-- new moves: learned at once with a free slot, otherwise the player picks one to forget (or gives up)
 				for _, r in MoveLearn.levelUp(b.player, m, m.level - 1) do
 					if r.prompt then
@@ -579,6 +581,7 @@ local function evolveParty(player: Player): { any }
 		local c = Characters.List[m.id]
 		if c.evolvesTo and m.level >= c.evolvesTo.level then
 			local from = c.name
+			local fromId = m.id
 			m.id = c.evolvesTo.id
 			p.dex.owned[m.id] = true
 			p.dex.seen[m.id] = true
@@ -591,7 +594,7 @@ local function evolveParty(player: Player): { any }
 					table.insert(learned, r.text)
 				end
 			end
-			table.insert(out, { from = from, to = Characters.List[m.id].name, id = m.id, learned = learned, prompts = prompts })
+			table.insert(out, { from = from, to = Characters.List[m.id].name, id = m.id, learned = learned, prompts = prompts, fromId = fromId })
 		end
 	end
 	return out

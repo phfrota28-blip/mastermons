@@ -35,7 +35,7 @@ Inspirado em dois vídeos de referência: *Animon* (visual de anime, batalhas ci
 - **Gráficos** (`Graphics.client.luau`): bloom, correção de cor, raios de sol, profundidade de campo, atmosfera e nuvens criados pelo cliente. Cada área (mesmas caixas da música em `Data.Audio`) tem sua própria cor e partículas no ar (pétalas, folhas, vaga-lumes, esporos, brasas), com transição suave. Segue o nível de efeitos das Configurações.
 - **Batalha** (`BattleUI.luau` + novo `BattleFx.luau`): tela de encontro com faixa diagonal e "VS", painéis novos com retrato, barra de HP com "dano fantasma" e tremida ao levar golpe, menus em cartões (teclas 1–4, Backspace/Q volta), cortes de câmera por cima do ombro do atacante e close no desmaio/captura, banners de CRÍTICO / SUPER EFETIVO com flash, números de dano que "estouram", tela de VITÓRIA com confete e DERROTA.
 - **Captura**: ao recrutar, revelação em fundo cósmico com raios de luz, retrato de corpo inteiro, estrelas de raridade e selo **NEW!** na primeira vez (o servidor agora envia `id` e `isNew`).
-- **Correr** (`Sprint.client.luau`): segure Shift (L3 no controle, botão RUN no celular). Velocidade em `GameConfig.Player.SprintSpeed`.
+- **Correr**: feito pelo `QoLClient.client.luau` que já estava no place (Shift, L3 ou botão RUN). O `Sprint.client.luau` antigo foi removido para os dois não brigarem pela velocidade.
 
 ### Segunda rodada
 
@@ -56,3 +56,10 @@ Assisti os dois vídeos inteiros e refiz a escolha dos iniciais juntando os dois
 - Depois disso o jogo volta ao laboratório e o Rival Kai pega o inicial que tem vantagem sobre o seu (já existia).
 - Controles: A/D, setas, LB/RB, deslizar no celular, Enter/A para escolher, Backspace/B ou LATER para sair.
 - O cenário é só do jogador (criado no cliente bem acima do mapa) e é apagado no fim.
+
+### Versão única (dezembro 2026)
+
+Esta branch junta todas as outras branches do projeto **e** o que só existia no place do Studio (animonX), lido sem alterar o place:
+- Novos no repositório: `LearnMoveUI` (escolher o golpe a esquecer), `MoveLearn`, `MoveFX`, `QoLClient` e `CityKit` (registrado no `default.project.json`).
+- As edições feitas direto no Studio em scripts compartilhados (Characters, World, Moves, Net, Settings, VFX, BattleService, DataService, Main, WorldService, Client, BattleUI, HUD, UIKit, Graphics) foram juntadas com as mudanças desta branch.
+- Antes de sincronizar com o Rojo, faça uma cópia do place (File > Save a Copy).
