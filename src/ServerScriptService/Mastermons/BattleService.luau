@@ -85,7 +85,7 @@ end
 local function snapshot(b: any)
 	local team = {}
 	for i, c in b.sides[1].team do
-		table.insert(team, { index = i, name = c.name, level = c.level, hp = c.hp, maxHp = c.maxHp, types = c.types, active = (i == b.sides[1].active) })
+		table.insert(team, { index = i, id = c.id, name = c.name, level = c.level, hp = c.hp, maxHp = c.maxHp, types = c.types, active = (i == b.sides[1].active) })
 	end
 	local enemyLeft = 0
 	for _, c in b.sides[2].team do
