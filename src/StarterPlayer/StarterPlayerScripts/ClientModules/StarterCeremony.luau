@@ -172,7 +172,7 @@ local function buildVoid(stage: Folder, rng: Random): { rocks: { { p: BasePart, 
 		Color = Color3.fromRGB(30, 26, 54), Material = Enum.Material.Metal }, stage)
 	local under = part({ Size = Vector3.new(1, 1, 1), Transparency = 1, CFrame = CFrame.new(C + Vector3.new(0, 6, -6)) }, stage)
 	local key = Instance.new("PointLight")
-	key.Range, key.Brightness, key.Color = 26, 2.2, Color3.fromRGB(235, 228, 255)
+	key.Range, key.Brightness, key.Color = 20, 0.9, Color3.fromRGB(235, 228, 255)
 	key.Parent = under
 	local back = part({ Size = Vector3.new(1, 1, 1), Transparency = 1, CFrame = CFrame.new(C + Vector3.new(0, 4, 5)) }, stage)
 	local rim = Instance.new("PointLight")
@@ -257,12 +257,20 @@ end
 ---------------------------------------------------------------------------
 -- small UI pieces in the comic style
 ---------------------------------------------------------------------------
+-- an outline around the letters (UI.stroke outlines the box instead)
+local function textStroke(color: Color3?, thickness: number?): UIStroke
+	local s = UI.stroke(color or Color3.new(0, 0, 0), thickness or 3, 0)
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	s.LineJoinMode = Enum.LineJoinMode.Round
+	return s
+end
+
 local function comicText(props: { [string]: any }, strokeColor: Color3?, thickness: number?): TextLabel
 	props.BackgroundTransparency = 1
 	props.Font = props.Font or COMIC
 	props.TextScaled = true
 	props.TextColor3 = props.TextColor3 or Color3.new(1, 1, 1)
-	local l = UI.new("TextLabel", props, { UI.stroke(strokeColor or Color3.new(0, 0, 0), thickness or 3, 0) })
+	local l = UI.new("TextLabel", props, { textStroke(strokeColor, thickness) })
 	return l
 end
 
@@ -341,7 +349,7 @@ function Ceremony.open(startId: string)
 	player:SetAttribute("CosmicScene", true)
 
 	-- camera: the starter stands a little left of center, the info card fills the right
-	local eye0 = C + Vector3.new(0, 4.3, -15.5)
+	local eye0 = C + Vector3.new(0, 4.6, -18)
 	local look0 = C + Vector3.new(0, 2.9, 0)
 	local R = CFrame.lookAt(eye0, look0).RightVector
 	local baseEye, baseLook = eye0 + R * 3.2, look0 + R * 3.2
@@ -349,14 +357,14 @@ function Ceremony.open(startId: string)
 	Cam.setMode("scene", CFrame.lookAt(baseEye - (baseLook - baseEye).Unit * 10 + Vector3.new(0, 3, 0), baseLook))
 	local faceYaw = 0 -- pods look toward -Z, at the camera
 
-	local slotCenter = C + Vector3.new(0, 4.2, 6.5)
+	local slotCenter = C + Vector3.new(0, 6.8, 9.5)
 	local function slotFor(k: number): Vector3
 		if k == 0 then
 			return slotCenter
 		elseif k == 1 then
-			return C + R * 8.5 + Vector3.new(0, 9, 9)
+			return C + R * 11 + Vector3.new(0, 9, 12)
 		elseif k == n - 1 then
-			return C - R * 10 + Vector3.new(0, 6.5, 7)
+			return C - R * 12.5 + Vector3.new(0, 7, 10)
 		end
 		return C + Vector3.new((k % 2 == 0 and -1 or 1) * 18, 9, 18)
 	end
@@ -457,7 +465,7 @@ function Ceremony.open(startId: string)
 		TextXAlignment = Enum.TextXAlignment.Left, Parent = mission }, Color3.fromRGB(10, 50, 20), 2)
 	comicText({ Text = "CHOOSE A STARTER", Size = UDim2.new(1, -86, 0, 24), Position = UDim2.fromOffset(76, 44), ZIndex = 6,
 		TextXAlignment = Enum.TextXAlignment.Left, Parent = mission }, Color3.new(0, 0, 0), 1.5)
-	local profIcon = UI.new("TextLabel", { Text = "★", Font = T.title, TextScaled = true, TextColor3 = T.accent, BackgroundColor3 = Color3.fromRGB(40, 40, 64),
+	local profIcon = UI.new("TextLabel", { Text = "★", Font = T.title, TextScaled = true, TextColor3 = T.accent, BackgroundColor3 = Color3.fromRGB(40, 40, 64), BackgroundTransparency = 0,
 		Size = UDim2.fromOffset(58, 58), Position = UDim2.fromOffset(8, 8), ZIndex = 6, Parent = mission }, { UI.corner(29), UI.stroke(T.accent, 2, 0) })
 	local _ = profIcon
 	tween(mission, 0.5, { Position = UDim2.new(0, 22, 0, 70) }, Enum.EasingStyle.Back)
@@ -501,20 +509,20 @@ function Ceremony.open(startId: string)
 
 	-- bottom: ‹ [ CHOOSE name ] ›  and LATER
 	local bottom = UI.new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 200), Size = UDim2.fromOffset(560, 130), ZIndex = 8, Parent = sg })
-	local banner = UI.new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1),
+	local banner = UI.new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.fromOffset(360, 84), Rotation = -2, ZIndex = 9, Parent = bottom },
 		{ UI.corner(10), UI.stroke(Color3.new(1, 1, 1), 3, 0) })
 	local bannerGrad = UI.new("UIGradient", { Rotation = 90, Parent = banner })
-	local chooseLbl = comicText({ Text = "CHOOSE", Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 10), ZIndex = 10, Parent = banner }, Color3.new(0, 0, 0), 2)
-	local nameLbl = comicText({ Text = "", Size = UDim2.new(1, -20, 0, 40), Position = UDim2.fromOffset(10, 36), ZIndex = 10, Parent = banner }, Color3.new(0, 0, 0), 3)
+	local chooseLbl = comicText({ Text = "CHOOSE", Size = UDim2.new(1, -80, 0, 24), Position = UDim2.fromOffset(60, 8), ZIndex = 10, Parent = banner }, Color3.new(0, 0, 0), 2)
+	local nameLbl = comicText({ Text = "", Size = UDim2.new(1, -80, 0, 42), Position = UDim2.fromOffset(60, 34), ZIndex = 10, Parent = banner }, Color3.new(0, 0, 0), 3)
 	local _ = chooseLbl
-	local medal = UI.new("Frame", { BackgroundColor3 = Color3.fromRGB(20, 20, 32), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 0),
-		Size = UDim2.fromOffset(58, 58), ZIndex = 11, Parent = banner }, { UI.corner(29), UI.stroke(Color3.new(1, 1, 1), 3, 0) })
+	local medal = UI.new("Frame", { BackgroundColor3 = Color3.fromRGB(20, 20, 32), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 22, 0.5, 0),
+		Size = UDim2.fromOffset(76, 76), ZIndex = 11, Parent = banner }, { UI.corner(38), UI.stroke(Color3.new(1, 1, 1), 3, 0) })
 	local bannerScale = UI.new("UIScale", { Scale = 1, Parent = banner })
 	local function arrow(txt: string, x: number): TextButton
 		local b = UI.new("TextButton", { Text = txt, Font = COMIC, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, AutoButtonColor = false,
 			AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, x, 1, -14), Size = UDim2.fromOffset(64, 76), ZIndex = 9, Parent = bottom },
-			{ UI.stroke(Color3.new(0, 0, 0), 3, 0) })
+			{ textStroke(Color3.new(0, 0, 0), 3) })
 		return b
 	end
 	local prevBtn = arrow("<", -232)
@@ -527,7 +535,7 @@ function Ceremony.open(startId: string)
 		hint.Text = "LB / RB to look  ·  A to choose"
 	end
 	tween(bottom, 0.55, { Position = UDim2.new(0.5, 0, 1, -22) }, Enum.EasingStyle.Back)
-	local laterBtn = UI.new("TextButton", { Text = "LATER", Font = COMIC, TextScaled = true, TextColor3 = Color3.fromRGB(20, 20, 26), BackgroundColor3 = Color3.new(1, 1, 1),
+	local laterBtn = UI.new("TextButton", { Text = "LATER", Font = COMIC, TextScaled = true, TextColor3 = Color3.fromRGB(20, 20, 26), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0,
 		AutoButtonColor = true, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -26), Size = UDim2.fromOffset(110, 38), Rotation = -3, ZIndex = 9, Parent = sg },
 		{ UI.corner(6), UI.stroke(Color3.new(0, 0, 0), 2, 0), UI.new("UIPadding", { PaddingTop = UDim.new(0, 5), PaddingBottom = UDim.new(0, 5) }) })
 
@@ -562,7 +570,7 @@ function Ceremony.open(startId: string)
 		end
 		label({ Text = "STARTER  " .. (table.find(order, e.id) or 1) .. " / " .. n .. "   ·   " .. (c.universe or ""), Font = T.body, TextSize = 13, TextColor3 = e.color:Lerp(Color3.new(1, 1, 1), 0.4) }, 18)
 		local nm = label({ Text = string.upper(shortName(e.id)), Font = COMIC, TextScaled = true }, 46)
-		UI.stroke(Color3.new(0, 0, 0), 2, 0).Parent = nm
+		textStroke(Color3.new(0, 0, 0), 2).Parent = nm
 		y += 4
 		local chips = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -30, 0, 24), Position = UDim2.fromOffset(28, y), ZIndex = 7, Parent = content },
 			{ UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 40) }) })
@@ -766,7 +774,9 @@ function Ceremony.open(startId: string)
 		if head and cam then
 			local p, on = cam:WorldToViewportPoint(head.Position + Vector3.new(0, 1.3, 0))
 			if on then
-				bubble.Position = UDim2.fromOffset(p.X + 30, p.Y - 10)
+				-- stay on screen and below the starter strip, even in the close-up
+				local vp = cam.ViewportSize
+				bubble.Position = UDim2.fromOffset(math.clamp(p.X + 30, 20, vp.X - 260), math.clamp(p.Y - 10, 240, vp.Y - 160))
 			end
 		end
 	end))
@@ -839,8 +849,14 @@ function Ceremony.open(startId: string)
 		Cam.setBattleShot(CFrame.lookAt(head + Vector3.new(1.5, -0.6, -8.5), head + Vector3.new(0, 0.3, 0)))
 		-- beam of light
 		local beam = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(120, 0.5, 0.5), Material = Enum.Material.Neon, Color = e.color:Lerp(Color3.new(1, 1, 1), 0.5),
-			Transparency = 0.15, CFrame = CFrame.new(C + Vector3.new(0, 60, 0)) * CFrame.Angles(0, 0, math.rad(90)) }, stage)
-		tween(beam, 0.35, { Size = Vector3.new(120, 7.5, 7.5) }, Enum.EasingStyle.Back)
+			Transparency = 0.5, CFrame = CFrame.new(C + Vector3.new(0, 60, 0)) * CFrame.Angles(0, 0, math.rad(90)) }, stage)
+		-- a soft pillar of light around the partner, that fades so it never washes out the screen
+		tween(beam, 0.35, { Size = Vector3.new(120, 5, 5) }, Enum.EasingStyle.Back)
+		task.delay(0.9, function()
+			if beam.Parent then
+				tween(beam, 1.2, { Transparency = 1, Size = Vector3.new(120, 2, 2) })
+			end
+		end)
 		local at = Instance.new("Attachment")
 		at.Parent = beam
 		local pe = Instance.new("ParticleEmitter")
@@ -908,7 +924,7 @@ function Ceremony.open(startId: string)
 		tween(dim, 0.2, { BackgroundTransparency = 0.6 })
 		local box = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -160), Size = UDim2.fromOffset(640, 118),
 			Rotation = -1.5, ZIndex = 22, Parent = sg }, { UI.corner(16), UI.stroke(Color3.new(0, 0, 0), 4, 0) })
-		local tag = UI.new("TextLabel", { Text = "PROF. KIRI", Font = COMIC, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), BackgroundColor3 = Color3.fromRGB(70, 120, 220),
+		local tag = UI.new("TextLabel", { Text = "PROF. KIRI", Font = COMIC, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), BackgroundColor3 = Color3.fromRGB(70, 120, 220), BackgroundTransparency = 0,
 			Position = UDim2.new(0, 22, 1, -14), Size = UDim2.fromOffset(150, 30), Rotation = -4, ZIndex = 24, Parent = box },
 			{ UI.corner(6), UI.stroke(Color3.new(0, 0, 0), 2, 0), UI.new("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4) }) })
 		local _ = tag
@@ -921,11 +937,11 @@ function Ceremony.open(startId: string)
 		tween(box, 0.35, { Position = UDim2.new(0.5, 0, 0, 74) }, Enum.EasingStyle.Back)
 
 		local function pill(text: string, color: Color3, y: number): TextButton
-			local b = UI.new("TextButton", { Text = text, Font = COMIC, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), BackgroundColor3 = color, AutoButtonColor = true,
+			local b = UI.new("TextButton", { Text = text, Font = COMIC, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), BackgroundColor3 = color, BackgroundTransparency = 0, AutoButtonColor = true,
 				AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -200, 0.5, y), Size = UDim2.fromOffset(170, 58), Rotation = -4, ZIndex = 23, Parent = sg },
 				{ UI.corner(29), UI.stroke(Color3.new(0, 0, 0), 3, 0), UI.new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }),
 					UI.new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 200)), Rotation = 90 }) })
-			UI.stroke(Color3.new(0, 0, 0), 2, 0).Parent = b
+			textStroke(Color3.new(0, 0, 0), 2).Parent = b
 			tween(b, 0.35, { Position = UDim2.new(0, 60, 0.5, y) }, Enum.EasingStyle.Back)
 			return b
 		end

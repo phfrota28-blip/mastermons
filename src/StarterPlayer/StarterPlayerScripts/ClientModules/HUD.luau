@@ -51,6 +51,11 @@ function HUD.dialog(data: any)
 		return
 	end
 	dialogOpen = true
+	-- hide the menu buttons while someone talks, so the box never sits on top of them
+	local bar = gui and gui:FindFirstChild("Buttons") :: GuiObject?
+	if bar then
+		bar.Visible = false
+	end
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if hum then
@@ -123,6 +128,9 @@ function HUD.dialog(data: any)
 	conn:Disconnect()
 	dgui:Destroy()
 	dialogOpen = false
+	if bar then
+		bar.Visible = true
+	end
 	if hum and not player:GetAttribute("Customizing") then
 		hum.WalkSpeed = GameConfig.Player.WalkSpeed
 		hum.JumpPower = GameConfig.Player.JumpPower
@@ -584,7 +592,7 @@ function HUD.init()
 		{ UI.new("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }) })
 
 	openTeamRef = openTeam
-	local buttons = UI.new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(520, 88), Position = UDim2.new(1, -16, 1, -16), Parent = gui },
+	local buttons = UI.new("Frame", { Name = "Buttons", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(520, 88), Position = UDim2.new(1, -16, 1, -16), Parent = gui },
 		{ UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Bottom, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }) })
 	UI.iconTile("Team", UI.Icons.team, Color3.fromRGB(255, 170, 40), { Size = UDim2.fromOffset(88, 88), LayoutOrder = 1, Parent = buttons }, function()
 		if HUD.profile then

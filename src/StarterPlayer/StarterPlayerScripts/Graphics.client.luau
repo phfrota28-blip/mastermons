@@ -53,7 +53,7 @@ local LOOKS: { [string]: Look } = {
 local COSMIC: Look = {
 	tint = Color3.fromRGB(236, 226, 255), sat = 0.32, contrast = 0.16, bright = 0.02,
 	haze = 0, hazeColor = Color3.fromRGB(90, 60, 160), density = 0,
-	bloom = 1.1, ambient = Color3.fromRGB(120, 100, 170), fx = "sparkles",
+	bloom = 0.4, ambient = Color3.fromRGB(120, 100, 170), fx = "sparkles",
 }
 
 local function areaAt(pos: Vector3): string
