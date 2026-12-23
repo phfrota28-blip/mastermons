@@ -98,7 +98,7 @@ C.List = {
 	kenji = { -- based on Krillin (Dragon Ball); first route, no evolution
 		name = "Kenji, Temple Monk", universe = "Saga of the Rising Fist", types = { "Martial" }, rarity = "Uncommon", catchRate = 0.35,
 		base = { hp = 50, atk = 58, def = 50, spd = 60 }, ability = "Focused",
-		learnset = { { 1, "tackle" }, { 1, "rapid_strikes" }, { 5, "ki_blast" }, { 9, "focus" }, { 13, "razor_disc" }, { 18, "iron_fist" } },
+		learnset = { { 1, "tackle" }, { 5, "focus" }, { 7, "rapid_strikes" }, { 10, "ki_blast" }, { 13, "razor_disc" }, { 18, "iron_fist" } }, -- Martial moves come later, so Route 1 is fair for every starter
 		model = { skin = Color3.fromRGB(241, 194, 158), hair = 0, face = 7317793, shirt = 138195972286245, pants = 15472884607,
 			acc = { { id = 87974753173847, type = "Face" } }, scale = 0.82 },
 	},
@@ -114,7 +114,7 @@ C.List = {
 		-- based on Buggy (One Piece)
 		name = "Jester Pirate", universe = "Seven Tides Saga", types = { "Martial" }, rarity = "Common", catchRate = 0.6,
 		base = { hp = 48, atk = 54, def = 42, spd = 40 }, ability = "Intimidate",
-		learnset = { { 1, "tackle" }, { 1, "rapid_strikes" }, { 7, "focus" }, { 11, "iron_fist" } },
+		learnset = { { 1, "tackle" }, { 5, "focus" }, { 7, "rapid_strikes" }, { 11, "iron_fist" } }, -- Martial moves come later, so Route 1 is fair for every starter
 		model = { skin = Color3.fromRGB(241, 194, 158), hair = 108776563779392, face = 7699193, shirt = 8064735165, pants = 12398393922,
 			acc = { { id = 125358362465620, type = "Back" } }, scale = 0.95, weapons = { { kind = "knife", hand = "R" }, { kind = "knife", hand = "L" } } },
 	},
