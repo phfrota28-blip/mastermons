@@ -404,7 +404,9 @@ function Ceremony.open(startId: string)
 			home = CFrame.lookAt(at, at - Vector3.zAxis)
 			;(rig :: Model):PivotTo(home :: CFrame)
 			setLTM(rig, 1)
-			;(rig :: Model).Parent = stage
+			-- kept out of the world until its turn on the pedestal: all starters share one spot,
+			-- so a hidden one must never be able to show through the one in front
+			;(rig :: Model).Parent = nil
 		end
 		table.insert(entries, { id = sid, rig = rig, home = home, color = color, pod = pod, lines = LINES[sid] or DEFAULT_LINES })
 	end
@@ -701,6 +703,18 @@ function Ceremony.open(startId: string)
 	end
 
 	local shown: any = nil -- the entry standing on the pedestal right now
+	-- only this starter is in the world; every other one is taken off the pedestal at once
+	local function soloRig(e: any)
+		for _, other in entries do
+			if other ~= e and other.rig then
+				setLTM(other.rig, 1)
+				other.rig.Parent = nil
+			end
+		end
+		if e.rig then
+			e.rig.Parent = stage
+		end
+	end
 	local function setFocus(i: number, first: boolean?)
 		focus = ((i - 1) % n) + 1
 		local e = entries[focus]
@@ -720,6 +734,9 @@ function Ceremony.open(startId: string)
 					end
 					setLTM(old.rig, k / 6)
 					task.wait(0.025)
+				end
+				if shown ~= old and old.rig then
+					old.rig.Parent = nil
 				end
 			end)
 			old.pod.goalOpen = 0
@@ -745,6 +762,7 @@ function Ceremony.open(startId: string)
 		if done or shown ~= e then
 			return
 		end
+		soloRig(e)
 		if e.rig then
 			if e.home then
 				local root = e.rig:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -792,6 +810,11 @@ function Ceremony.open(startId: string)
 		end
 		local fade = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 70, Parent = sg })
 		tween(fade, 0.3, { BackgroundTransparency = 0 }).Completed:Wait()
+		for _, e in entries do
+			if e.rig then
+				e.rig:Destroy() -- the ones off the pedestal aren't inside the stage
+			end
+		end
 		stage:Destroy()
 		player:SetAttribute("CosmicScene", nil)
 		Cam.setMode("explore")
@@ -833,6 +856,7 @@ function Ceremony.open(startId: string)
 		busy = true
 		swayOn = false
 		-- the partner is always fully visible here, whatever was fading a moment ago
+		soloRig(e)
 		setLTM(e.rig, 0)
 		Sound.sfx("levelUp")
 		bubble.Visible = false
