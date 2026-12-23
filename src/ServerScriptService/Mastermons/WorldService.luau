@@ -862,6 +862,50 @@ local function setupAquaGym(worldFolder: Instance)
 	end)
 end
 
+-- The Volt Gym hall has a solid ceiling and a tall front wall, so the top-down camera can't see in. Mark them so the
+-- client's RoofFade hides them while the player is inside (same as the Aqua Gym), with a FadeZone covering the hall.
+local function markVoltGymFade(gym: Instance, inn: Instance)
+	local parts: { BasePart } = {}
+	for _, d in inn:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(parts, d)
+		end
+	end
+	if #parts == 0 then
+		return
+	end
+	local lo, hi = parts[1].Position, parts[1].Position
+	for _, p in parts do
+		local h = p.Size / 2
+		lo = lo:Min(p.Position - h)
+		hi = hi:Max(p.Position + h)
+	end
+	local floor = inn:FindFirstChild("Floor") :: BasePart?
+	local floorY = floor and (floor.Position.Y + floor.Size.Y / 2) or lo.Y
+	local front = inn:FindFirstChild("WallS") :: BasePart?
+	local frontZ = front and front.Position.Z or hi.Z
+	for _, p in parts do
+		local n = p.Name
+		local onCeiling = n == "Ceiling" or n:sub(1, 9) == "CeilLight"
+		-- the front (south) wall and whatever hangs high on it (the big clock), which sit between camera and player
+		local onFront = n == "WallS" or (p.Position.Z > frontZ - 6 and p.Position.Y > floorY + 10)
+		if onCeiling or onFront then
+			p:SetAttribute("Fade", true)
+		end
+	end
+	local zone = Instance.new("Part")
+	zone.Name = "FadeZone"
+	zone.Anchored = true
+	zone.CanCollide = false
+	zone.CanQuery = false
+	zone.CanTouch = false
+	zone.Transparency = 1
+	zone.Size = hi - lo
+	zone.CFrame = CFrame.new((lo + hi) / 2)
+	zone.Parent = gym
+	gym:SetAttribute("FadeRoof", true)
+end
+
 -- Volt Gym (Redbrook City): it's inside the clock tower. The City Hall door teleports into the hall built away from the city
 local function setupVoltGym(worldFolder: Instance)
 	local city = worldFolder:FindFirstChild("BrickCity")
@@ -875,6 +919,7 @@ local function setupVoltGym(worldFolder: Instance)
 		warn("[Mastermons] Volt Gym parts missing")
 		return
 	end
+	markVoltGymFade(gym :: Instance, inn :: Instance)
 	local function teleport(player: Player, cf: CFrame)
 		local char = player.Character
 		if char and not player:GetAttribute("InBattle") and not player:GetAttribute("InDialog") then

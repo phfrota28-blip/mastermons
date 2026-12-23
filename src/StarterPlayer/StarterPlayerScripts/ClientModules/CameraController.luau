@@ -63,6 +63,45 @@ local function rootPart(): BasePart?
 	return char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
 
+-- Cave detection: a Terrain ceiling over the player's head. Kept for a moment on both edges so walking under a
+-- short rock arch or past a gap in the ceiling doesn't flip the camera back and forth.
+local caveParams = RaycastParams.new()
+caveParams.FilterType = Enum.RaycastFilterType.Include
+caveParams.FilterDescendantsInstances = { workspace.Terrain }
+caveParams.IgnoreWater = true
+local inCave = false
+local caveSince = 0
+local caveHeadroom = 0 -- smoothed space between the player's chest and the ceiling
+
+local function updateCave(target: Vector3, dt: number)
+	local check = CFG.CaveCeilingCheck or 40
+	local hit = workspace:Raycast(target, Vector3.new(0, check, 0), caveParams)
+	local covered = hit ~= nil
+	if covered ~= inCave then
+		caveSince += dt
+		if caveSince > (covered and 0.25 or 0.6) then
+			inCave = covered
+			caveSince = 0
+		end
+	else
+		caveSince = 0
+	end
+	if hit then
+		local room = hit.Position.Y - target.Y
+		caveHeadroom = caveHeadroom <= 0 and room or caveHeadroom + (room - caveHeadroom) * (1 - math.exp(-dt * 3))
+	end
+end
+
+-- The explore camera's position for this frame: high top-down outside, low behind-the-back view inside caves.
+local function exploreGoal(target: Vector3): CFrame
+	if inCave then
+		local up = math.max(2, math.min(CFG.CaveUp or 11, caveHeadroom - (CFG.CaveCeilingGap or 2.5)))
+		local back = (CFG.CaveBack or 24) * Cam.zoom
+		return CFrame.lookAt(target + Vector3.new(0, up, back), target)
+	end
+	return CFrame.lookAt(target + CFG.Offset * Cam.zoom, target)
+end
+
 function Cam.setMode(mode: string, cf: CFrame?)
 	Cam.mode = mode
 	if mode == "battle" or mode == "scene" then
@@ -72,7 +111,10 @@ function Cam.setMode(mode: string, cf: CFrame?)
 		local root = rootPart()
 		if root then
 			local target = root.Position + Vector3.new(0, 2, 0)
-			current = CFrame.lookAt(target + CFG.Offset * Cam.zoom, target)
+			inCave, caveSince, caveHeadroom = false, 0, 0
+			updateCave(target, 1) -- decide right away (e.g. after a battle inside a cave)
+			updateCave(target, 1)
+			current = exploreGoal(target)
 		end
 	end
 end
@@ -114,7 +156,7 @@ local function desired(): CFrame?
 		return CFrame.lookAt(eye, head - base.RightVector * 3.2)
 	end
 	local target = root.Position + Vector3.new(0, 2, 0)
-	return CFrame.lookAt(target + CFG.Offset * Cam.zoom, target)
+	return exploreGoal(target)
 end
 
 local function step(dt: number)
@@ -125,7 +167,19 @@ local function step(dt: number)
 	if cam.CameraType ~= Enum.CameraType.Scriptable then
 		cam.CameraType = Enum.CameraType.Scriptable
 	end
-	cam.FieldOfView = (Cam.mode == "customize" or Cam.mode == "menu") and 50 or (Cam.mode == "battle" and 55 or (Cam.mode == "scene" and 46 or CFG.FieldOfView))
+	if Cam.mode == "explore" then
+		local root = rootPart()
+		if root then
+			updateCave(root.Position + Vector3.new(0, 2, 0), dt)
+		end
+	end
+	local exploreFov = inCave and (CFG.CaveFieldOfView or 60) or CFG.FieldOfView
+	local fovGoal = (Cam.mode == "customize" or Cam.mode == "menu") and 50 or (Cam.mode == "battle" and 55 or (Cam.mode == "scene" and 46 or exploreFov))
+	if Cam.mode == "explore" then
+		cam.FieldOfView += (fovGoal - cam.FieldOfView) * (1 - math.exp(-dt * 5))
+	else
+		cam.FieldOfView = fovGoal
+	end
 	local goal = desired()
 	if not goal then
 		return
@@ -164,7 +218,7 @@ function Cam.avoidObstacles(cf: CFrame, dt: number): CFrame
 		return cf
 	end
 	local dir = offset.Unit
-	local minDist = math.min(CFG.OcclusionMinDistance or 8, full)
+	local minDist = math.min(inCave and (CFG.CaveMinDistance or 4) or (CFG.OcclusionMinDistance or 8), full)
 	local allowed = math.clamp(clearDistance(target, dir, full) - (CFG.OcclusionPadding or 1.5), minDist, full)
 	if not pullDist then
 		pullDist = allowed
