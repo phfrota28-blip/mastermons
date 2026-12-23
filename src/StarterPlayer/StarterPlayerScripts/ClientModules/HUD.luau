@@ -532,98 +532,20 @@ end
 ---------------------------------------------------------------------------
 -- Starter Aniball preview card
 ---------------------------------------------------------------------------
-local starterGui: ScreenGui? = nil
+-- the old static preview card was replaced by the lab ceremony (ClientModules.StarterCeremony)
+local Ceremony = require(script.Parent.StarterCeremony)
 function HUD.starterPick(sid: string)
-	if starterGui or dialogOpen then
+	if Ceremony.isOpen or dialogOpen or not Characters.List[sid] then
 		return
 	end
-	local c = Characters.List[sid]
-	if not c then
-		return
+	Ceremony.onOpen = function()
+		HUD.setVisible(false)
+		closeMenu()
 	end
-	local char = player.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	local oldSpeed = hum and hum.WalkSpeed
-	if hum then
-		hum.WalkSpeed = 0
+	Ceremony.onClose = function()
+		HUD.setVisible(true)
 	end
-	local col = TypeChart.color(c.types[1])
-	local sg = UI.screen("StarterPick", 20)
-	starterGui = sg
-	local dim = UI.new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = sg })
-	UI.tween(dim, 0.25, { BackgroundTransparency = 0.45 })
-	local card = UI.new("Frame", { BackgroundColor3 = T.bg, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(720, 430), Parent = sg },
-		{ UI.corner(22), UI.stroke(col, 4, 0), UI.new("UIScale", { Scale = 0.6 }) })
-	UI.tween(card:FindFirstChildOfClass("UIScale") :: any, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
-
-	-- left: the hero coming out of the Aniball
-	local pic = UI.portrait(sid, { Size = UDim2.fromOffset(280, 390), Position = UDim2.fromOffset(20, 20), Parent = card }, true)
-	pic.BackgroundColor3 = col:Lerp(Color3.new(0, 0, 0), 0.35)
-	UI.stroke(Color3.new(1, 1, 1), 3, 0.3).Parent = pic
-
-	-- right: info
-	local x = 320
-	UI.new("TextLabel", { Text = "ANIBALL", Font = T.title, TextSize = 18, TextColor3 = col:Lerp(Color3.new(1, 1, 1), 0.3), TextXAlignment = Enum.TextXAlignment.Left,
-		Size = UDim2.fromOffset(380, 22), Position = UDim2.fromOffset(x, 22), Parent = card })
-	UI.new("TextLabel", { Text = c.name, Font = T.title, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
-		Size = UDim2.fromOffset(380, 48), Position = UDim2.fromOffset(x, 44), Parent = card })
-	UI.new("TextLabel", { Text = c.universe or "", TextSize = 16, TextColor3 = T.muted, TextXAlignment = Enum.TextXAlignment.Left,
-		Size = UDim2.fromOffset(380, 20), Position = UDim2.fromOffset(x, 92), Parent = card })
-	local chips = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(380, 26), Position = UDim2.fromOffset(x, 120), Parent = card },
-		{ UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8) }) })
-	for _, t in c.types do
-		UI.typeChip(t, TypeChart.color(t), { Size = UDim2.fromOffset(110, 26), Parent = chips })
-	end
-	local strong = {}
-	for _, t in c.types do
-		for def, m in TypeChart.Chart[t] or {} do
-			if m >= 2 then
-				for _, other in World.Starters do
-					local oc = Characters.List[other]
-					if other ~= sid and oc and table.find(oc.types, def) and not table.find(strong, def) then
-						table.insert(strong, def)
-					end
-				end
-			end
-		end
-	end
-	local blurb = (World.StarterBlurbs and World.StarterBlurbs[sid]) or ""
-	if #strong > 0 then
-		blurb ..= "\nStrong against " .. TypeChart.icon(strong[1]) .. " " .. strong[1] .. "."
-	end
-	UI.new("TextLabel", { Text = blurb, TextWrapped = true, TextSize = 18, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
-		Size = UDim2.fromOffset(380, 92), Position = UDim2.fromOffset(x, 158), Parent = card })
-	local stats = { { "HP", "hp" }, { "ATK", "atk" }, { "DEF", "def" }, { "SPD", "spd" } }
-	for i, s in stats do
-		local y = 252 + (i - 1) * 22
-		UI.new("TextLabel", { Text = s[1], Font = T.title, TextSize = 16, TextColor3 = T.muted, TextXAlignment = Enum.TextXAlignment.Left,
-			Size = UDim2.fromOffset(44, 18), Position = UDim2.fromOffset(x, y), Parent = card })
-		local back = UI.new("Frame", { BackgroundColor3 = T.panel2, Size = UDim2.fromOffset(300, 10), Position = UDim2.fromOffset(x + 50, y + 4), Parent = card }, { UI.corner(5) })
-		local v = (c.base and c.base[s[2]]) or 50
-		local fill = UI.new("Frame", { BackgroundColor3 = col, Size = UDim2.fromScale(0, 1), Parent = back }, { UI.corner(5) })
-		UI.tween(fill, 0.5 + i * 0.1, { Size = UDim2.fromScale(math.clamp(v / 100, 0.05, 1), 1) })
-	end
-	if c.ability then
-		UI.new("TextLabel", { Text = "Ability: " .. c.ability, TextSize = 16, TextColor3 = T.accent, TextXAlignment = Enum.TextXAlignment.Left,
-			Size = UDim2.fromOffset(380, 20), Position = UDim2.fromOffset(x, 340), Parent = card })
-	end
-
-	local function close()
-		if starterGui ~= sg then
-			return
-		end
-		starterGui = nil
-		sg:Destroy()
-		local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		if h and oldSpeed then
-			h.WalkSpeed = oldSpeed
-		end
-	end
-	UI.button("Choose " .. (string.split(c.name, ",")[1]) .. "!", T.good, { Size = UDim2.fromOffset(220, 50), Position = UDim2.fromOffset(x, 366), Parent = card }, function()
-		close()
-		Net.event("StarterChoose"):FireServer(sid)
-	end)
-	UI.button("Back", T.panel2, { Size = UDim2.fromOffset(140, 50), Position = UDim2.fromOffset(x + 236, 366), Parent = card }, close)
+	task.spawn(Ceremony.open, sid)
 end
 
 HUD.closeMenu = closeMenu

@@ -200,7 +200,7 @@ function DataService.push(player: Player)
 		party = party,
 		box = box,
 		items = p.items,
-		quest = q and { title = q.title, desc = q.desc, progress = p.quest.progress, count = q.goal.count } or nil,
+		quest = q and { id = q.id, title = q.title, desc = q.desc, progress = p.quest.progress, count = q.goal.count } or nil,
 		dex = { seen = seen, owned = owned, total = total, ownedIds = p.dex.owned, seenIds = p.dex.seen },
 	})
 end

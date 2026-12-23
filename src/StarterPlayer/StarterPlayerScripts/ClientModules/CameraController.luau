@@ -22,7 +22,7 @@ end
 
 function Cam.setMode(mode: string, cf: CFrame?)
 	Cam.mode = mode
-	if mode == "battle" then
+	if mode == "battle" or mode == "scene" then
 		Cam.battleCF = cf
 		current = cf -- cut, don't glide across the map
 	elseif mode == "explore" then
@@ -48,7 +48,7 @@ end
 
 local function desired(): CFrame?
 	local root = rootPart()
-	if Cam.mode == "battle" and Cam.battleCF then
+	if (Cam.mode == "battle" or Cam.mode == "scene") and Cam.battleCF then
 		return Cam.battleCF
 	end
 	if not root then
@@ -73,7 +73,7 @@ local function step(dt: number)
 	if cam.CameraType ~= Enum.CameraType.Scriptable then
 		cam.CameraType = Enum.CameraType.Scriptable
 	end
-	cam.FieldOfView = Cam.mode == "customize" and 50 or (Cam.mode == "battle" and 55 or CFG.FieldOfView)
+	cam.FieldOfView = Cam.mode == "customize" and 50 or (Cam.mode == "battle" and 55 or (Cam.mode == "scene" and 46 or CFG.FieldOfView))
 	local goal = desired()
 	if not goal then
 		return
@@ -81,7 +81,7 @@ local function step(dt: number)
 	if not current then
 		current = goal
 	end
-	local sharp = Cam.mode == "battle" and 6 or CFG.FollowSharpness
+	local sharp = (Cam.mode == "battle" and 6) or (Cam.mode == "scene" and 4.5) or CFG.FollowSharpness
 	current = (current :: CFrame):Lerp(goal, 1 - math.exp(-dt * sharp))
 	local out = current :: CFrame
 	if os.clock() < shakeUntil then
