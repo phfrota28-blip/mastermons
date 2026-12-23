@@ -14,6 +14,7 @@ local Net = require(M.Shared.Net)
 local DataService = require(script.Parent.DataService)
 local RigFactory = require(script.Parent.RigFactory)
 local Weapons = require(script.Parent.Weapons)
+local MoveLearn = require(script.Parent.MoveLearn)
 
 local CFG = GameConfig.Battle
 local BattleService = {}
@@ -42,7 +43,7 @@ local function makeCombatant(charId: string, level: number, member: any?)
 		id = charId, name = c.name, level = level, types = c.types, ability = c.ability,
 		stats = st, maxHp = st.hp, hp = hp, stages = { atk = 0, def = 0, spd = 0 },
 		energy = CFG.EnergyStart,
-		moves = Characters.movesAtLevel(charId, level), member = member, participated = false,
+		moves = member and Characters.knownMoves(member) or Characters.movesAtLevel(charId, level), member = member, participated = false,
 	}
 end
 
@@ -549,21 +550,23 @@ local function grantXp(b: any, defeated: any, ev: { any })
 			m.xp += amount
 			table.insert(ev, { t = "msg", text = c.name .. " gained " .. amount .. " XP!", xp = true })
 			while m.level < 100 and m.xp >= BattleMath.xpForLevel(m.level + 1) do
-				local oldMoves = Characters.movesAtLevel(m.id, m.level)
-				local before = BattleMath.stats(m.id, m.level)
+				MoveLearn.lock(m)
 				m.level += 1
 				local st = BattleMath.stats(m.id, m.level)
 				local ratio = c.hp / c.maxHp
 				c.level, c.stats, c.maxHp = m.level, st, st.hp
 				c.hp = math.max(1, math.floor(st.hp * ratio))
-				c.moves = Characters.movesAtLevel(m.id, m.level)
-				table.insert(ev, { t = "levelup", text = c.name .. " grew to level " .. m.level .. "!", side = 1, index = table.find(b.sides[1].team, c), xp = true, important = true,
-					id = m.id, level = m.level, before = before, after = st })
-				for _, mid in c.moves do
-					if not table.find(oldMoves, mid) then
-						table.insert(ev, { t = "msg", text = c.name .. " learned " .. Moves[mid].name .. "!", xp = true, important = true })
+				local index = table.find(b.sides[1].team, c)
+				table.insert(ev, { t = "levelup", text = c.name .. " grew to level " .. m.level .. "!", side = 1, index = index, xp = true, important = true })
+				-- new moves: learned at once with a free slot, otherwise the player picks one to forget (or gives up)
+				for _, r in MoveLearn.levelUp(b.player, m, m.level - 1) do
+					if r.prompt then
+						table.insert(ev, { t = "learnmove", prompt = r.prompt, index = index })
+					else
+						table.insert(ev, { t = "msg", text = r.text, xp = true, important = true })
 					end
 				end
+				c.moves = table.clone(m.moves)
 			end
 		end
 	end
@@ -576,16 +579,37 @@ local function evolveParty(player: Player): { any }
 		local c = Characters.List[m.id]
 		if c.evolvesTo and m.level >= c.evolvesTo.level then
 			local from = c.name
-			local fromId = m.id
 			m.id = c.evolvesTo.id
 			p.dex.owned[m.id] = true
 			p.dex.seen[m.id] = true
-			table.insert(out, { from = from, to = Characters.List[m.id].name, id = m.id, fromId = fromId })
+			-- the evolved form may know moves this member doesn't: learned or offered (prompts)
+			local learned, prompts = {}, {}
+			for _, r in MoveLearn.evolved(player, m) do
+				if r.prompt then
+					table.insert(prompts, r.prompt)
+				else
+					table.insert(learned, r.text)
+				end
+			end
+			table.insert(out, { from = from, to = Characters.List[m.id].name, id = m.id, learned = learned, prompts = prompts })
 		end
 	end
 	return out
 end
 BattleService.evolveParty = evolveParty
+
+-- the player swapped a move: the fighter on the field uses the new set right away
+MoveLearn.onChanged = function(player: Player, m: any)
+	local b = BattleService.Active[player]
+	if b and not b.done then
+		for _, c in b.sides[1].team do
+			if c.member == m then
+				c.moves = Characters.knownMoves(m)
+			end
+		end
+	end
+	DataService.push(player)
+end
 
 ---------------------------------------------------------------------------
 -- Ending

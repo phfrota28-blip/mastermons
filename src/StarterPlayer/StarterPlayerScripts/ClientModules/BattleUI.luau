@@ -5,12 +5,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local M = ReplicatedStorage.Mastermons
 local TypeChart = require(M.Data.TypeChart)
 local Moves = require(M.Data.Moves)
-local Characters = require(M.Data.Characters)
 local Net = require(M.Shared.Net)
 local VFX = require(M.Shared.VFX)
 local Sound = require(M.Shared.Sound)
 local UI = require(script.Parent.UIKit)
 local Cam = require(script.Parent.CameraController)
+local LearnUI = require(script.Parent.LearnMoveUI)
 local BattleFx = require(script.Parent.BattleFx)
 local Settings = require(M.Shared.Settings)
 local UserInputService = game:GetService("UserInputService")
@@ -427,7 +427,10 @@ end
 
 local function showTeam(forced: boolean)
 	clearMenu()
-	grid(2, 58)
+	-- the menu box is 150 px tall: up to 4 buttons fit in 2 columns, more go in 3 shorter columns
+	local count = #state.team + (forced and 0 or 1)
+	local compact = count > 4
+	grid(compact and 3 or 2, compact and 44 or 58)
 	for _, m in state.team do
 		local usable = m.hp > 0 and not m.active
 		local b = card(m.index, m.hp > 0 and TypeChart.icon(m.types[1]) or "✖", m.name .. "  Lv" .. m.level,
@@ -437,28 +440,25 @@ local function showTeam(forced: boolean)
 					send({ kind = "switch", index = m.index })
 				end
 			end)
+		-- face portrait (same as the Team menu) in the icon spot
+		if m.id then
+			local icon = b:FindFirstChildOfClass("TextLabel")
+			if icon then
+				icon.Text = ""
+			end
+			local pic = UI.portrait(m.id, { Size = UDim2.fromOffset(compact and 34 or 38, compact and 34 or 38), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 2, 0.5, 0), ZIndex = 4, Parent = b })
+			UI.stroke(Color3.new(0, 0, 0), 2, 0.4).Parent = pic
+			if m.hp <= 0 then
+				pic.BackgroundTransparency = 0.5;
+				(pic :: any).ImageTransparency = 0.5 -- faded when knocked out
+			end
+		end
 		-- mini HP bar
 		local back = UI.new("Frame", { BackgroundColor3 = Color3.fromRGB(12, 12, 20), Size = UDim2.new(1, -50, 0, 4), Position = UDim2.new(0, 42, 1, -6), ZIndex = 4, Parent = b }, { UI.corner(2) })
 		local frac = m.maxHp > 0 and m.hp / m.maxHp or 0
 		UI.new("Frame", { BackgroundColor3 = frac > 0.5 and T.good or (frac > 0.2 and Color3.fromRGB(255, 200, 50) or T.bad), Size = UDim2.fromScale(frac, 1), ZIndex = 5, Parent = back }, { UI.corner(2) })
 		if not usable then
 			b.BackgroundColor3 = b.BackgroundColor3:Lerp(Color3.fromRGB(40, 40, 50), 0.6)
-		end
-		-- face portrait (same as the Team menu) in place of the type icon
-		if m.id then
-			for _, ch in b:GetChildren() do
-				if ch:IsA("TextLabel") and ch.Position.X.Offset == 4 then
-					ch.Visible = false
-				end
-			end
-			local pic = UI.portrait(m.id, { Size = UDim2.fromOffset(36, 36), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 3, 0.5, -2), ZIndex = 4, Parent = b })
-			UI.stroke(Color3.new(0, 0, 0), 2, 0.4).Parent = pic
-			if m.hp <= 0 then
-				pic.BackgroundTransparency = 0.5
-				if pic:IsA("ImageLabel") then
-					pic.ImageTransparency = 0.5 -- faded when knocked out
-				end
-			end
 		end
 	end
 	if not forced then
@@ -669,10 +669,28 @@ local function finishBattle(ev: any)
 		say("You were defeated...", 1.6)
 	end
 	for _, evo in ev.evolutions or {} do
-		if evo.id and Characters.List[evo.id] then
-			BattleFx.evolve(gui, evo.fromId, evo.id)
-		else
-			say(evo.from .. " evolved into " .. evo.to .. "!", 1.8)
+		say("What? " .. evo.from .. " is evolving!", 1.2)
+		local flash = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 50, Parent = gui })
+		for _ = 1, 3 do
+			UI.tween(flash, 0.25, { BackgroundTransparency = 0.2 }).Completed:Wait()
+			UI.tween(flash, 0.25, { BackgroundTransparency = 1 }).Completed:Wait()
+		end
+		flash:Destroy()
+		say(evo.from .. " evolved into " .. evo.to .. "!", 1.8)
+		for _, line in evo.learned or {} do
+			Sound.sfx("levelUp")
+			say(line, 1.2)
+		end
+		-- the evolved form brings a new move but the team member already knows 4
+		for _, pr in evo.prompts or {} do
+			say(pr.name .. " wants to learn " .. pr.move.name .. "!", 0.6)
+			local ok, slot = pcall(LearnUI.ask, pr)
+			if ok then
+				say(LearnUI.resultText(pr, slot), 1.4)
+			else
+				warn("[Battle] learn move:", slot)
+				LearnUI.busy = false
+			end
 		end
 	end
 	-- fade out
@@ -722,7 +740,8 @@ local function play(ev: any): boolean
 			say("But it missed!")
 		elseif ev.dmg then
 			local big = (ev.eff and ev.eff > 1) or ev.crit or (Moves[ev.move] and Moves[ev.move].power >= 90)
-			VFX.move(ev.vfx, a, d, ev.color, big, Moves[ev.move] and Moves[ev.move].anim)
+			local userView = viewOf(aSide, state)
+			VFX.move(ev.vfx, a, d, ev.color, big, Moves[ev.move] and Moves[ev.move].anim, ev.move, userView and userView.id)
 			if panels[dSide] then
 				panels[dSide].hp(ev.targetHp, ev.targetMax, true)
 			end
@@ -754,7 +773,8 @@ local function play(ev: any): boolean
 				end
 			end
 		else
-			VFX.move(ev.vfx, a, d, ev.color, false, Moves[ev.move] and Moves[ev.move].anim)
+			local userView = viewOf(aSide, state)
+			VFX.move(ev.vfx, a, d, ev.color, false, Moves[ev.move] and Moves[ev.move].anim, ev.move, userView and userView.id)
 		end
 		defaultShot()
 	elseif t == "hp" then
@@ -851,8 +871,7 @@ local function play(ev: any): boolean
 	elseif t == "levelup" then
 		Sound.sfx("levelUp")
 		VFX.move("buff", ev.side == 1 and rigs[1] or nil, nil, T.accent, false)
-		BattleFx.levelUp(gui, ev)
-		say(ev.text, 1.6)
+		say(ev.text, 1)
 	elseif t == "end" then
 		finishBattle(ev)
 		return true
@@ -886,6 +905,43 @@ local function processQueue()
 			summary = {}
 		end
 		for _, ev in item.events do
+			if ev.t == "learnmove" then
+				-- never skipped: the player must choose. Lines skipped so far are summed up first,
+				-- and the XP messages after it stay skipped if they were.
+				local wasPlaying, wasSkipping = xpPlaying, skipXp
+				xpPlaying, skipXp = false, false
+				if skipBtn then
+					skipBtn.Visible = false
+				end
+				if wasSkipping and #summary > 0 then
+					Sound.sfx("levelUp")
+					say(table.concat(summary, " "), 1.6)
+				end
+				summary = {}
+				local pr = ev.prompt
+				say(pr.name .. " wants to learn " .. pr.move.name .. "!", 0.6)
+				local ok, slot = pcall(LearnUI.ask, pr)
+				if not ok then
+					warn("[Battle] learn move:", slot)
+					LearnUI.busy = false
+					slot = nil
+				end
+				if slot then
+					-- the fighter on the field gets the new move in this battle's menu too
+					local st = item.state
+					local entry = st and st.team and st.team[ev.index]
+					if entry and entry.active and st.me and st.me.moves and st.me.moves[slot] then
+						st.me.moves[slot] = pr.move
+					end
+				end
+				Sound.sfx(slot and "levelUp" or "click")
+				say(LearnUI.resultText(pr, slot), 1.4)
+				xpPlaying, skipXp = wasPlaying, wasSkipping
+				if skipBtn then
+					skipBtn.Visible = wasPlaying and not wasSkipping
+				end
+				continue
+			end
 			if ev.xp then
 				if not xpPlaying then
 					xpPlaying, skipXp = true, false

@@ -12,6 +12,7 @@ local Net = require(M.Shared.Net)
 local DataService = require(script.Parent.DataService)
 local RigFactory = require(script.Parent.RigFactory)
 local BattleService = require(script.Parent.BattleService)
+local MoveLearn = require(script.Parent.MoveLearn)
 
 local WorldService = {}
 
@@ -158,6 +159,9 @@ handlers.healer = function(player: Player, id: string, npc: any)
 	-- remember this Healing House: losing a battle sends you back here
 	p.flags = p.flags or {}
 	p.flags.lastHealer = npc.marker
+	-- unlocks this Healing House as a Fast Travel spot (Map button)
+	p.flags.healers = p.flags.healers or {}
+	p.flags.healers[id] = true
 	local lines = table.clone(npc.lines)
 	if p.quest.done.wild_grass and (p.items.RecruitScroll or 0) < 3 then
 		p.items.RecruitScroll = 3
@@ -788,19 +792,31 @@ function WorldService.addCoins(player: Player, amount: number)
 end
 
 -- XP outside battle (fishing): levels up the member and evolves the party if needed
-local function giveXp(player: Player, m: any, amount: number): { string }
+-- (new moves that need a choice are returned as prompts, shown after the dialog)
+local function giveXp(player: Player, m: any, amount: number): ({ string }, { any })
 	local lines = {}
+	local prompts = {}
 	local name = Characters.List[m.id].name
 	m.xp = (m.xp or 0) + amount
 	table.insert(lines, name .. " gained " .. amount .. " XP!")
 	while m.level < 100 and m.xp >= BattleMath.xpForLevel(m.level + 1) do
+		MoveLearn.lock(m)
 		m.level += 1
 		table.insert(lines, name .. " grew to level " .. m.level .. "!")
+		for _, r in MoveLearn.levelUp(player, m, m.level - 1) do
+			table.insert(r.prompt and prompts or lines, r.prompt and r or r.text)
+		end
 	end
 	for _, e in BattleService.evolveParty(player) do
 		table.insert(lines, "What? " .. e.from .. " evolved into " .. e.to .. "!")
+		for _, t in e.learned or {} do
+			table.insert(lines, t)
+		end
+		for _, pr in e.prompts or {} do
+			table.insert(prompts, { prompt = pr })
+		end
 	end
-	return lines
+	return lines, prompts
 end
 
 ---------------------------------------------------------------------------
@@ -987,9 +1003,12 @@ local function setupFishing(worldFolder: Instance)
 			local lead = p.party[1]
 			local amount = rng:NextInteger(reward.min, reward.max)
 			stop(player, "You caught a shiny Tide Fish! Your team feels stronger.")
-			local lines = giveXp(player, lead, amount)
+			local lines, prompts = giveXp(player, lead, amount)
 			DataService.push(player)
-			task.spawn(WorldService.dialog, player, "Fishing", lines)
+			task.spawn(function()
+				WorldService.dialog(player, "Fishing", lines)
+				MoveLearn.deliver(player, prompts)
+			end)
 		else
 			local e = pickFrom(cfg.animons.table, rng)
 			local level = rng:NextInteger(cfg.animons.levels[1], cfg.animons.levels[2])

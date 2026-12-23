@@ -79,9 +79,10 @@ local function effect(class: string, name: string): any
 end
 
 -- turn off older copies of the same effects saved in the place, so they don't stack
+-- (AreaCC belongs to CaveAmbience: cave / Redbrook tint, keep it)
 for _, c in Lighting:GetChildren() do
 	if (c:IsA("BloomEffect") or c:IsA("ColorCorrectionEffect") or c:IsA("SunRaysEffect") or c:IsA("DepthOfFieldEffect"))
-		and not string.match(c.Name, "^MM_") and c.Name ~= "TimeStopCC" then
+		and not string.match(c.Name, "^MM_") and c.Name ~= "TimeStopCC" and c.Name ~= "AreaCC" then
 		(c :: any).Enabled = false
 	end
 end
@@ -226,7 +227,8 @@ local function applyQuality()
 	local q = Settings.vfx
 	bloom.Enabled = q >= 1
 	rays.Enabled = q >= 2
-	dof.Enabled = q >= 2
+	-- depth of field blurred the ground under the high top-down camera: kept off
+	dof.Enabled = false
 	grade.Enabled = true
 	setAmbience(q >= 2 and target.fx or nil)
 end

@@ -542,6 +542,18 @@ World.StarterBlurbs = {
 
 World.SecretChest = { items = { TrainingScroll = 3, RecruitScroll = 5 } }
 
+-- Fast Travel (Map button): every Healing House you have used becomes a spot you can warp to.
+-- healer = the healer NPC id. Haven Village is always unlocked.
+World.TravelSpots = {
+	{ healer = "shrine_aya", name = "Haven Village", always = true },
+	{ healer = "forest_aoi", name = "Verdant Forest" },
+	{ healer = "ember_shrine", name = "Ember Town" },
+	{ healer = "r3_ranger", name = "Route 3 Camp" },
+	{ healer = "kaze_healer", name = "Kaze Village" },
+	{ healer = "r4_ranger", name = "Route 4 Plateau" },
+	{ healer = "city_healer", name = "Redbrook City" },
+}
+
 function World.questIndex(id: string): number?
 	for i, q in World.Quests do
 		if q.id == id then

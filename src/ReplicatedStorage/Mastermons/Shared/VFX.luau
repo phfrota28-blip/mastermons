@@ -891,10 +891,29 @@ function VFX.formAnim(model: Model?, name: string, color: Color3)
 	})
 end
 
+-- per-move motions and element looks (Shared.MoveFX); moves it doesn't know fall back to the styles above
+local MoveFX = require(script.Parent.MoveFX)
+MoveFX.init({
+	neon = neon,
+	emitter = emitter,
+	anchorAt = anchorAt,
+	shake = shake,
+	root = root,
+	center = center,
+	impact = VFX.impact,
+	flashHit = VFX.flashHit,
+})
+
 -- Plays a move. big = super effective / crit / high-power for extra punch.
-function VFX.move(style: string, attacker: Model?, defender: Model?, color: Color3, big: boolean, animId: string?)
+-- moveId / userId (the attacker's character id) pick a dedicated effect from MoveFX when there is one.
+function VFX.move(style: string, attacker: Model?, defender: Model?, color: Color3, big: boolean, animId: string?, moveId: string?, userId: string?)
 	if attacker then
 		VFX.playAnim(attacker, animId)
+	end
+	if moveId and MoveFX.config(moveId, userId) then
+		if MoveFX.play(moveId, userId, attacker, defender, big) then
+			return
+		end
 	end
 	local sfx = STYLE_SFX[style]
 	if sfx and sfx ~= "hit" then

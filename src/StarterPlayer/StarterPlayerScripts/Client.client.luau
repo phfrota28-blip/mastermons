@@ -25,6 +25,12 @@ end)
 
 HUD.init()
 Battle.init()
+-- "wants to learn a new move" window for level-ups outside battle (fishing, Training Scroll)
+require(Modules.LearnMoveUI).init(function()
+	return Battle.active
+end, function(text)
+	HUD.toast(text, Color3.fromRGB(255, 214, 80))
+end)
 
 Battle.onStarted = function()
 	HUD.setVisible(false)

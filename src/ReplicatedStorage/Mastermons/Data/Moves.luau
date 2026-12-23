@@ -15,6 +15,7 @@ local Moves = {
 	ki_blast = { name = "Ki Blast", type = "Martial", power = 55, accuracy = 95, energy = 10, vfx = "projectile" },
 	iron_fist = { name = "Iron Fist Rush", type = "Martial", power = 80, accuracy = 90, energy = 25, vfx = "strike" },
 	radiant_wave = { name = "Radiant Wave Cannon", type = "Martial", power = 115, accuracy = 90, energy = 55, vfx = "beam" },
+	tidal_surge_cannon = { name = "Tidal Surge Cannon", type = "Water", power = 115, accuracy = 90, energy = 55, vfx = "beam" },
 
 	stretch_pistol = { name = "Stretch Pistol", type = "Martial", power = 45, accuracy = 100, energy = 0, vfx = "stretch_punch" },
 	stretch_gatling = { name = "Stretch Gatling", type = "Martial", power = 72, accuracy = 95, energy = 20, vfx = "barrage" },

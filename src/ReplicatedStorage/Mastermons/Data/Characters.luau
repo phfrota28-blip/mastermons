@@ -280,9 +280,10 @@ C.List = {
 			acc = { { id = 118552233428175, type = "Hat" }, { id = 121924921438425, type = "Shirt", layered = true } }, scale = 1.0 },
 	},
 	kairo = { -- based on Goku, base form (Dragon Ball). Catalog IDs from ph
-		name = "Kairo, Rising Fist", universe = "Saga of the Rising Fist", types = { "Martial" }, rarity = "Rare", catchRate = 0.14,
+		name = "Kairo, Rising Fist", universe = "Saga of the Rising Fist", types = { "Water", "Martial" }, rarity = "Rare", catchRate = 0.14,
 		base = { hp = 66, atk = 80, def = 58, spd = 76 }, ability = "Guts",
-		learnset = { { 1, "rapid_strikes" }, { 1, "ki_blast" }, { 10, "whirlwind_kick" }, { 16, "focus" }, { 22, "iron_fist" }, { 30, "radiant_wave" } },
+		learnset = { { 1, "rapid_strikes" }, { 1, "ki_blast" }, { 8, "water_whip" }, { 10, "whirlwind_kick" }, { 16, "focus" }, { 22, "iron_fist" }, { 30, "tidal_surge_cannon" } },
+		moveSwap = { radiant_wave = "tidal_surge_cannon" },
 		model = { skin = Color3.fromRGB(241, 194, 158), hair = 137190353488551, face = 7317793, shirt = 0, pants = 0,
 			acc = { { id = 97138707442332, type = "Jacket", layered = true } }, scale = 1.0 },
 	},
@@ -338,6 +339,28 @@ function C.movesAtLevel(id: string, level: number): { string }
 		table.remove(known, 1)
 	end
 	return known
+end
+
+-- Moves a party/box member knows: its own chosen set (m.moves) or, for old saves, the default for its level
+function C.knownMoves(m: any): { string }
+	if typeof(m.moves) == "table" then
+		local Moves = require(script.Parent.Moves)
+		local out = {}
+		local swap = C.List[m.id] and C.List[m.id].moveSwap
+		for _, id in m.moves do
+			-- old saves: a move that was replaced for this character (e.g. Kairo's wave cannon became Water)
+			if swap and typeof(id) == "string" and swap[id] then
+				id = swap[id]
+			end
+			if typeof(id) == "string" and Moves[id] and not table.find(out, id) and #out < 4 then
+				table.insert(out, id)
+			end
+		end
+		if #out > 0 then
+			return out
+		end
+	end
+	return C.movesAtLevel(m.id, m.level)
 end
 
 return C
