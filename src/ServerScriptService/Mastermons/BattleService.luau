@@ -1114,7 +1114,9 @@ function BattleService.start(player: Player, opts: any): boolean
 	slots[slot] = true
 	nextId += 1
 	local b = {
-		id = nextId, slot = slot, player = player, kind = opts.kind, npcId = opts.npcId, zone = opts.zone, story = opts.story, gentle = opts.gentle,
+		id = nextId, slot = slot, player = player, kind = opts.kind, npcId = opts.npcId, zone = opts.zone, story = opts.story,
+		-- wild Animons (and the first rival) pick any usable move, like wild monsters in the classics
+		gentle = opts.gentle or opts.kind == "wild",
 		sides = { { team = myTeam, active = lead }, { team = foes, active = 1 } },
 		origin = CFG.ArenaOrigin + Vector3.new(slot * CFG.ArenaSpacing, 0, 0),
 		mustSwitch = false, rng = Random.new(), turn = 0, done = false, busy = false,

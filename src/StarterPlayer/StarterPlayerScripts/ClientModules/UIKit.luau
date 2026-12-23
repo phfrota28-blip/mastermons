@@ -36,7 +36,12 @@ function UI.new(class: string, props: { [string]: any }?, children: { Instance }
 			(inst :: any)[k] = v
 		end
 	end
+	-- an outline on see-through text (a title, a banner) should hug the letters, not draw a box around them
+	local bareText = (inst:IsA("TextLabel") or inst:IsA("TextButton")) and (inst :: any).BackgroundTransparency >= 1
 	for _, c in children or {} do
+		if bareText and c:IsA("UIStroke") then
+			c.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+		end
 		c.Parent = inst
 	end
 	if parent then
