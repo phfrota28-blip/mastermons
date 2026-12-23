@@ -49,6 +49,13 @@ local LOOKS: { [string]: Look } = {
 	kaze = { tint = Color3.fromRGB(255, 236, 244), sat = 0.24, contrast = 0.08, bright = 0.03, haze = 1.4, hazeColor = Color3.fromRGB(255, 215, 235), density = 0.26, bloom = 0.65, ambient = Color3.fromRGB(140, 120, 140), fx = "petals" },
 }
 
+-- used while the starter ceremony plays in its cosmic void (player attribute "CosmicScene")
+local COSMIC: Look = {
+	tint = Color3.fromRGB(236, 226, 255), sat = 0.32, contrast = 0.16, bright = 0.02,
+	haze = 0, hazeColor = Color3.fromRGB(90, 60, 160), density = 0,
+	bloom = 1.1, ambient = Color3.fromRGB(120, 100, 170), fx = "sparkles",
+}
+
 local function areaAt(pos: Vector3): string
 	for _, a in Audio.Areas do
 		if pos.X >= a[2].X and pos.X <= a[3].X and pos.Z >= a[2].Y and pos.Z <= a[3].Y then
@@ -249,13 +256,15 @@ RunService.Heartbeat:Connect(function(dt)
 		local char = player.Character
 		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local inBattle = player:GetAttribute("InBattle") == true
-		if root and not inBattle then
+		if player:GetAttribute("CosmicScene") then
+			target = COSMIC
+		elseif root and not inBattle then
 			target = LOOKS[areaAt(root.Position)] or DEFAULT
 		end
 		setAmbience(target.fx)
 	end
 
-	local t = 1 - math.exp(-dt * 1.5)
+	local t = 1 - math.exp(-dt * (target == COSMIC and 6 or 1.5))
 	local battle = player:GetAttribute("InBattle") == true
 	cur.tint = cur.tint:Lerp(target.tint, t)
 	cur.sat = lerpN(cur.sat, target.sat + (battle and 0.06 or 0), t)

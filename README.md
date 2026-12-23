@@ -46,3 +46,13 @@ Inspirado em dois vídeos de referência: *Animon* (visual de anime, batalhas ci
 - **Subiu de nível**: cartão com retrato e o ganho de cada atributo.
 - **Cura** (`HealFx.client.luau`): bandeja com o time, barras de HP enchendo uma a uma e anéis de luz verde (Casas de Cura e a Mãe).
 - **Grama alta** (`GrassFx.client.luau`): folhas saltam dos pés ao andar em zona de encontro.
+
+### Terceira rodada: escolha dos iniciais (dezembro 2026)
+
+Assisti os dois vídeos inteiros e refiz a escolha dos iniciais juntando os dois:
+
+- **Do Animon:** a escolha acontece num vazio cósmico (estrelas, nebulosas, pedras flutuando). Três cápsulas grandes giram no espaço; a que você olha vai para trás do pedestal, abre e o inicial sai dela, fala uma frase num balão de quadrinho e aparece num "cut-in" de anime. Embaixo fica o banner inclinado "CHOOSE <nome>" na cor do tipo, com < e > dos lados; no canto, o selo MISSION: CHOOSE A STARTER. Ao escolher, o nome entra como título gigante, um feixe de luz cai no parceiro e as outras cápsulas voam para longe.
+- **Do Brick Bronze:** uma faixa no topo com os três iniciais sobre as cores dos tipos (clique para pular para um), e o Professor Kiri pergunta "So you'd like X, the Y-type Animon?" com SIM / NÃO antes de ser definitivo.
+- Depois disso o jogo volta ao laboratório e o Rival Kai pega o inicial que tem vantagem sobre o seu (já existia).
+- Controles: A/D, setas, LB/RB, deslizar no celular, Enter/A para escolher, Backspace/B ou LATER para sair.
+- O cenário é só do jogador (criado no cliente bem acima do mapa) e é apagado no fim.
