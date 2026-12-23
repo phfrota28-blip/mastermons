@@ -57,8 +57,10 @@ local function actionShot(a: Model?, d: Model?)
 	end
 	local dir = flat.Unit
 	local right = dir:Cross(Vector3.yAxis)
-	local eye = pa - dir * 11 + right * 6 + Vector3.new(0, 5.5, 0)
-	Cam.setBattleShot(CFrame.lookAt(eye, pd + Vector3.new(0, 1.5, 0)))
+	-- both fighters in frame: the attacker on the left third, the target on the right, aimed between them
+	-- and a little high so neither hides behind the message box (bottom-left) or the HP card (bottom-right)
+	local eye = pa - dir * 9 + right * 7 + Vector3.new(0, 4.5, 0)
+	Cam.setBattleShot(CFrame.lookAt(eye, pa:Lerp(pd, 0.55) + Vector3.new(0, 1, 0)))
 end
 -- close-up of one fighter (impacts, faints, recruits)
 local function closeShot(r: Model?)
