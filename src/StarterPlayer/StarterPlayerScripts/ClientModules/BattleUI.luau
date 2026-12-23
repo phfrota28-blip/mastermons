@@ -277,14 +277,36 @@ end
 ---------------------------------------------------------------------------
 -- Text
 ---------------------------------------------------------------------------
+-- XP skip: while the post-KO "gained XP" messages play, a SKIP button lets the player jump past them
+local xpPlaying = false
+local skipXp = false
+local skipBtn: TextButton? = nil
+local function skipping(): boolean
+	return xpPlaying and skipXp
+end
+
 local function say(text: string, hold: number?)
 	msgLabel.Text = ""
 	for i = 1, #text, 2 do
+		if skipping() then
+			break
+		end
 		msgLabel.Text = string.sub(text, 1, i + 1)
 		task.wait(0.012)
 	end
 	msgLabel.Text = text
-	task.wait(hold or 0.9)
+	local h = hold or 0.9
+	if h <= 0 then
+		task.wait(h)
+		return
+	end
+	local t0 = os.clock()
+	while os.clock() - t0 < h do
+		if skipping() then
+			return
+		end
+		task.wait(0.03)
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -845,8 +867,48 @@ local function processQueue()
 		local item = table.remove(queue, 1)
 		incoming = item.state
 		local ended = false
+		local summary: { string } = {}
+		local function endXp()
+			if not xpPlaying then
+				return
+			end
+			local skipped = skipXp
+			xpPlaying, skipXp = false, false
+			if skipBtn then
+				skipBtn.Visible = false
+			end
+			if skipped and #summary > 0 then
+				Sound.sfx("levelUp")
+				say(table.concat(summary, " "), 1.6)
+			end
+			summary = {}
+		end
 		for _, ev in item.events do
+			if ev.xp then
+				if not xpPlaying then
+					xpPlaying, skipXp = true, false
+					if skipBtn then
+						skipBtn.Visible = true
+					end
+				end
+				-- level-ups / new moves are still reported in one line after a skip
+				if ev.important and ev.text then
+					table.insert(summary, ev.text)
+				end
+				if skipXp then
+					continue
+				end
+				if ev.important and ev.text then
+					table.remove(summary) -- shown normally, no need to repeat it
+				end
+			else
+				endXp()
+			end
 			local ok, res = pcall(play, ev)
+			if xpPlaying and skipXp and ev.important and ev.text then
+				-- skipped while this line was showing: keep it for the summary
+				table.insert(summary, ev.text)
+			end
 			if not ok then
 				warn("[Battle]", res)
 			elseif res then
@@ -854,6 +916,7 @@ local function processQueue()
 				break
 			end
 		end
+		endXp()
 		state = item.state
 		if ended then
 			queue = {}
@@ -972,6 +1035,16 @@ local function start(data: any)
 		Size = UDim2.new(0.5, -36, 0, 150), Parent = gui }, { UI.corner(16), UI.stroke(T.accent, 3, 0.15), UI.padding(16),
 		UI.new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(30, 32, 54), Color3.fromRGB(16, 17, 30)), Rotation = 90 }) })
 	msgLabel = UI.new("TextLabel", { Text = "", TextWrapped = true, TextSize = 26, Font = T.body, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromScale(1, 1), Parent = msgBox })
+	xpPlaying, skipXp = false, false
+	skipBtn = UI.button("SKIP ▶▶", T.accent, { Size = UDim2.fromOffset(150, 44), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 16, 0, -24),
+		Visible = false, ZIndex = 5, Parent = msgBox }, function()
+		if xpPlaying then
+			skipXp = true
+		end
+		if skipBtn then
+			skipBtn.Visible = false
+		end
+	end)
 	menuFrame = UI.new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -24), Size = UDim2.new(0.5, -36, 0, 150), Parent = gui })
 	-- intro camera: sweep in on the foe, then settle on the main shot
 	if rigs[2] and Settings.vfx >= 1 then
