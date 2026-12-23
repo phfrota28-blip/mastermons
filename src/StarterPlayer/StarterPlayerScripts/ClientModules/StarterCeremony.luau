@@ -715,6 +715,9 @@ function Ceremony.open(startId: string)
 			flashRig(old.rig, old.color)
 			task.spawn(function()
 				for k = 1, 6 do
+					if shown == old then
+						return -- picked again before the fade ended: leave it visible
+					end
 					setLTM(old.rig, k / 6)
 					task.wait(0.025)
 				end
@@ -829,6 +832,8 @@ function Ceremony.open(startId: string)
 	local function celebrate(e: any)
 		busy = true
 		swayOn = false
+		-- the partner is always fully visible here, whatever was fading a moment ago
+		setLTM(e.rig, 0)
 		Sound.sfx("levelUp")
 		bubble.Visible = false
 		-- the menus slide off screen
@@ -921,6 +926,7 @@ function Ceremony.open(startId: string)
 			return
 		end
 		busy = true
+		bubble.Visible = false
 		local e = entries[focus]
 		local c = Characters.List[e.id]
 		local dim = UI.new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = sg })
