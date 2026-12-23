@@ -888,7 +888,8 @@ local function markVoltGymFade(gym: Instance, inn: Instance)
 		local n = p.Name
 		local onCeiling = n == "Ceiling" or n:sub(1, 9) == "CeilLight"
 		-- the front (south) wall and whatever hangs high on it (the big clock), which sit between camera and player
-		local onFront = n == "WallS" or (p.Position.Z > frontZ - 6 and p.Position.Y > floorY + 10)
+		-- (the exit door too: right next to it, it filled the whole screen; the yellow ExitPad stays visible)
+		local onFront = n == "WallS" or n == "ExitDoor" or n == "ExitFrame" or (p.Position.Z > frontZ - 6 and p.Position.Y > floorY + 10)
 		if onCeiling or onFront then
 			p:SetAttribute("Fade", true)
 		end

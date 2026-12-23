@@ -42,6 +42,10 @@ local function clearDistance(target: Vector3, dir: Vector3, maxDist: number): nu
 	params.FilterDescendantsInstances = exclude
 	params.IgnoreWater = true
 	local radius = CFG.OcclusionRadius or 1.2
+	-- shapecasts are capped at 1024 studs; a cast that long means the camera is still gliding after a teleport
+	if maxDist > 1000 then
+		return maxDist
+	end
 	for _ = 1, 8 do
 		local hit = workspace:Spherecast(target, radius, dir * maxDist, params)
 		if not hit then
@@ -72,6 +76,11 @@ caveParams.IgnoreWater = true
 local inCave = false
 local caveSince = 0
 local caveHeadroom = 0 -- smoothed space between the player's chest and the ceiling
+-- In narrow tunnels the rock right behind the player would glue the camera to their back, so the camera swings
+-- around (yaw, 0 = looking north from the south) to the side with the most room.
+local caveYaw = 0
+local caveYawGoal = 0
+local nextYawScan = 0
 
 local function updateCave(target: Vector3, dt: number)
 	local check = CFG.CaveCeilingCheck or 40
@@ -92,12 +101,40 @@ local function updateCave(target: Vector3, dt: number)
 	end
 end
 
+local function caveOffset(yaw: number): Vector3
+	local up = math.max(2, math.min(CFG.CaveUp or 11, caveHeadroom - (CFG.CaveCeilingGap or 2.5)))
+	local back = (CFG.CaveBack or 24) * Cam.zoom
+	return Vector3.new(math.sin(yaw) * back, up, math.cos(yaw) * back)
+end
+
+-- A few times a second, try camera angles around the player and pick the one with the most free room. The current
+-- angle and the default (south) are preferred, so it only swings when that clearly helps and comes back when it can.
+local function scanCaveYaw(target: Vector3, now: number)
+	if now < nextYawScan then
+		return
+	end
+	nextYawScan = now + 0.2
+	local want = (CFG.CaveBack or 24) * Cam.zoom
+	local function score(yaw: number): number
+		local off = caveOffset(yaw)
+		local free = math.min(clearDistance(target, off.Unit, off.Magnitude), off.Magnitude)
+		return free / off.Magnitude * want - math.abs(yaw) * 0.6
+	end
+	local best, bestScore = caveYawGoal, score(caveYawGoal) + 2.5 -- stickiness: keep the current choice unless clearly worse
+	for i = -8, 8 do
+		local yaw = math.rad(i * 15)
+		local sc = score(yaw)
+		if sc > bestScore then
+			best, bestScore = yaw, sc
+		end
+	end
+	caveYawGoal = best
+end
+
 -- The explore camera's position for this frame: high top-down outside, low behind-the-back view inside caves.
 local function exploreGoal(target: Vector3): CFrame
 	if inCave then
-		local up = math.max(2, math.min(CFG.CaveUp or 11, caveHeadroom - (CFG.CaveCeilingGap or 2.5)))
-		local back = (CFG.CaveBack or 24) * Cam.zoom
-		return CFrame.lookAt(target + Vector3.new(0, up, back), target)
+		return CFrame.lookAt(target + caveOffset(caveYaw), target)
 	end
 	return CFrame.lookAt(target + CFG.Offset * Cam.zoom, target)
 end
@@ -112,8 +149,13 @@ function Cam.setMode(mode: string, cf: CFrame?)
 		if root then
 			local target = root.Position + Vector3.new(0, 2, 0)
 			inCave, caveSince, caveHeadroom = false, 0, 0
+			caveYaw, caveYawGoal, nextYawScan = 0, 0, 0
 			updateCave(target, 1) -- decide right away (e.g. after a battle inside a cave)
 			updateCave(target, 1)
+			if inCave then
+				scanCaveYaw(target, os.clock())
+				caveYaw = caveYawGoal
+			end
 			current = exploreGoal(target)
 		end
 	end
@@ -170,7 +212,14 @@ local function step(dt: number)
 	if Cam.mode == "explore" then
 		local root = rootPart()
 		if root then
-			updateCave(root.Position + Vector3.new(0, 2, 0), dt)
+			local target = root.Position + Vector3.new(0, 2, 0)
+			updateCave(target, dt)
+			if inCave then
+				scanCaveYaw(target, os.clock())
+				caveYaw += (caveYawGoal - caveYaw) * (1 - math.exp(-dt * 2.5))
+			else
+				caveYaw, caveYawGoal = 0, 0
+			end
 		end
 	end
 	local exploreFov = inCave and (CFG.CaveFieldOfView or 60) or CFG.FieldOfView
