@@ -469,7 +469,7 @@ function WorldService.rivalScene(player: Player, starterId: string?)
 		return
 	end
 	DataService.healAll(player)
-	local started = BattleService.start(player, { kind = "trainer", enemies = { { id = counter, level = math.max(1, World.StarterLevel - 1) } }, npcId = "rival_kai", story = true })
+	local started = BattleService.start(player, { kind = "trainer", enemies = { { id = counter, level = World.StarterLevel } }, npcId = "rival_kai", story = true, gentle = true })
 	if started then
 		task.wait(1)
 		while player.Parent and player:GetAttribute("InBattle") do

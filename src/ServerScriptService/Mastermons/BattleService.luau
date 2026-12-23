@@ -520,6 +520,10 @@ local function aiChoose(b: any, side: number?, tside: number?)
 				end
 			end
 			score *= b.rng:NextNumber(0.75, 1.25)
+			if b.gentle and score > 0 then
+				-- a rookie trainer (the first rival fight): any usable move, no type-advantage hunting
+				score = b.rng:NextNumber(1, 100)
+			end
 			if score > bestScore then
 				best, bestScore = mid, score
 			end
@@ -1110,7 +1114,7 @@ function BattleService.start(player: Player, opts: any): boolean
 	slots[slot] = true
 	nextId += 1
 	local b = {
-		id = nextId, slot = slot, player = player, kind = opts.kind, npcId = opts.npcId, zone = opts.zone, story = opts.story,
+		id = nextId, slot = slot, player = player, kind = opts.kind, npcId = opts.npcId, zone = opts.zone, story = opts.story, gentle = opts.gentle,
 		sides = { { team = myTeam, active = lead }, { team = foes, active = 1 } },
 		origin = CFG.ArenaOrigin + Vector3.new(slot * CFG.ArenaSpacing, 0, 0),
 		mustSwitch = false, rng = Random.new(), turn = 0, done = false, busy = false,
