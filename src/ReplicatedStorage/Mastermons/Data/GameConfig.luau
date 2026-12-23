@@ -11,10 +11,17 @@ GameConfig.Camera = {
 	ZoomMax = 1.3,
 	ZoomStep = 0.08,
 	CustomizeOffset = Vector3.new(0, 2.2, -11), -- camera in front of the character on the customization screen
+	-- When a building/wall is between the camera and the player, the camera zooms in in front of it.
+	OcclusionRadius = 1.2, -- thickness of the line of sight check (studs)
+	OcclusionPadding = 1.5, -- how far in front of the obstacle the camera stops (studs)
+	OcclusionMinDistance = 8, -- never zoom closer than this to the player (studs)
+	OcclusionInSharpness = 30, -- how fast it zooms in when something blocks (higher = faster)
+	OcclusionOutSharpness = 4, -- how fast it zooms back out when the way is clear
 }
 
 GameConfig.Player = {
 	WalkSpeed = 22,
+	SprintSpeed = 32, -- hold Shift (or the RUN button on mobile)
 	JumpPower = 40,
 }
 

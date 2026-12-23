@@ -28,6 +28,9 @@
       "$ignoreUnknownInstances": true,
       "BuildKit": {
         "$path": "src/ServerStorage/BuildKit.luau"
+      },
+      "CityKit": {
+        "$path": "src/ServerStorage/CityKit.luau"
       }
     },
     "StarterPlayer": {

@@ -36,7 +36,12 @@ function UI.new(class: string, props: { [string]: any }?, children: { Instance }
 			(inst :: any)[k] = v
 		end
 	end
+	-- an outline on see-through text (a title, a banner) should hug the letters, not draw a box around them
+	local bareText = (inst:IsA("TextLabel") or inst:IsA("TextButton")) and (inst :: any).BackgroundTransparency >= 1 and (inst :: any).Text ~= ""
 	for _, c in children or {} do
+		if bareText and c:IsA("UIStroke") then
+			c.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+		end
 		c.Parent = inst
 	end
 	if parent then
@@ -201,8 +206,9 @@ function UI.portrait(charId: string, props: { [string]: any }?, fullBody: boolea
 			cam.FieldOfView = 30
 			if fullBody or not head then
 				local cf, size = rig:GetBoundingBox()
-				local dist = size.Y * 2.1
-				cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(dist * 0.35, size.Y * 0.1, -dist), cf.Position)
+				-- fit the whole rig (accessories included) with a margin, so heads and hats aren't cut off
+				local dist = math.max(size.Y, size.X * 0.8) * 2.6
+				cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(dist * 0.3, size.Y * 0.05, -dist), cf.Position)
 			else
 				local p = (head :: BasePart).Position - Vector3.new(0, 0.3, 0)
 				cam.CFrame = CFrame.lookAt(p + Vector3.new(1.6, 0.5, -5.2), p)
@@ -242,6 +248,50 @@ function UI.typeChip(typeName: string, color: Color3, props: { [string]: any }?)
 		(l :: any)[k] = v
 	end
 	return l
+end
+
+-- HUD icons (made with ForgeGUI)
+UI.Icons = {
+	team = "rbxassetid://131736192055421",
+	codex = "rbxassetid://121689397972541",
+	bag = "rbxassetid://131574131565540",
+	settings = "rbxassetid://111841951097556",
+	coin = "rbxassetid://94528712870214",
+}
+
+-- Square menu tile: big icon on a glossy two-tone block with a dark outline, label underneath
+function UI.iconTile(label: string?, icon: string, color: Color3, props: { [string]: any }?, onClick: (() -> ())?): TextButton
+	local b = UI.button("", color:Lerp(Color3.new(1, 1, 1), 0.3), props, onClick)
+	b.TextTransparency = 1
+	local grad = b:FindFirstChildOfClass("UIGradient")
+	if grad then
+		local k = 0.78
+		grad.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+			ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
+			ColorSequenceKeypoint.new(0.52, Color3.new(k, k, k)),
+			ColorSequenceKeypoint.new(1, Color3.new(k * 0.85, k * 0.85, k * 0.85)),
+		})
+	end
+	local corner = b:FindFirstChildOfClass("UICorner")
+	if corner then
+		corner.CornerRadius = UDim.new(0, 16)
+	end
+	local st = b:FindFirstChildOfClass("UIStroke")
+	if st then
+		st.Color = Color3.fromRGB(14, 16, 30)
+		st.Thickness = 3
+		st.Transparency = 0
+	end
+	UI.new("ImageLabel", { Name = "Icon", Image = icon, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, label and 0.4 or 0.5), Size = UDim2.fromScale(label and 0.74 or 0.86, label and 0.74 or 0.86), ZIndex = 2, Parent = b })
+	if label then
+		local s = UI.stroke(Color3.fromRGB(14, 16, 30), 2.5, 0)
+		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+		UI.new("TextLabel", { Name = "Label", Text = label, Font = UI.Theme.title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1),
+			AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 2), Size = UDim2.fromScale(1.05, 0.3), ZIndex = 3, Parent = b }, { s })
+	end
+	return b
 end
 
 return UI

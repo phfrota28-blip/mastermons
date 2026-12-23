@@ -15,6 +15,7 @@ local Moves = {
 	ki_blast = { name = "Ki Blast", type = "Martial", power = 55, accuracy = 95, energy = 10, vfx = "projectile" },
 	iron_fist = { name = "Iron Fist Rush", type = "Martial", power = 80, accuracy = 90, energy = 25, vfx = "strike" },
 	radiant_wave = { name = "Radiant Wave Cannon", type = "Martial", power = 115, accuracy = 90, energy = 55, vfx = "beam" },
+	tidal_surge_cannon = { name = "Tidal Surge Cannon", type = "Water", power = 115, accuracy = 90, energy = 55, vfx = "beam" },
 
 	stretch_pistol = { name = "Stretch Pistol", type = "Martial", power = 45, accuracy = 100, energy = 0, vfx = "stretch_punch" },
 	stretch_gatling = { name = "Stretch Gatling", type = "Martial", power = 72, accuracy = 95, energy = 20, vfx = "barrage" },
@@ -93,6 +94,20 @@ local Moves = {
 	rock_smash = { name = "Rock Smash", type = "Earth", power = 55, accuracy = 95, energy = 0, vfx = "strike", effect = { target = { def = -1 } } },
 	quake = { name = "Quake", type = "Earth", power = 85, accuracy = 100, energy = 30, vfx = "burst" },
 	stone_skin = { name = "Stone Skin", type = "Earth", power = 0, accuracy = 100, energy = 15, vfx = "buff", effect = { self = { def = 2 } } },
+
+	-- Route 4 / Echo Cave
+	boulder_toss = { name = "Boulder Toss", type = "Earth", power = 75, accuracy = 95, energy = 20, vfx = "projectile" },
+	crystal_shard = { name = "Crystal Shard", type = "Earth", power = 50, accuracy = 100, energy = 0, vfx = "projectile", effect = { crit = 0.25 } },
+	prism_beam = { name = "Prism Beam", type = "Spirit", power = 100, accuracy = 90, energy = 40, vfx = "beam" },
+	shadow_fang = { name = "Shadow Fang", type = "Curse", power = 80, accuracy = 95, energy = 25, vfx = "slash" },
+	storm_dive = { name = "Storm Dive", type = "Lightning", power = 95, accuracy = 90, energy = 35, vfx = "strike" },
+	hundred_bloom = { name = "Cherry Blossom Impact", type = "Martial", power = 100, accuracy = 90, energy = 40, vfx = "barrage" },
+	-- Secret: Tetsujin (Redbrook City)
+	repulsor_blast = { name = "Repulsor Blast", type = "Lightning", power = 70, accuracy = 100, energy = 15, vfx = "beam" },
+	unibeam = { name = "Unibeam", type = "Fire", power = 120, accuracy = 90, energy = 55, vfx = "beam" },
+	-- Volt Gym (Redbrook City)
+	lightning_blade = { name = "Lightning Blade", type = "Lightning", power = 100, accuracy = 95, energy = 40, vfx = "strike", effect = { crit = 0.2 } },
+	heavenly_judgment = { name = "Heavenly Judgment", type = "Lightning", power = 120, accuracy = 85, energy = 55, vfx = "beam" },
 
 	-- Spirit
 	soul_edge = { name = "Soul Edge", type = "Spirit", power = 60, accuracy = 100, energy = 0, vfx = "slash" },
