@@ -83,7 +83,7 @@ C.List = {
 	gen = { -- based on kid Gohan (Dragon Ball); first route, evolves at Lv 28
 		name = "Gen, Hidden Potential", universe = "Saga of the Rising Fist", types = { "Martial" }, rarity = "Uncommon", catchRate = 0.35,
 		base = { hp = 48, atk = 60, def = 44, spd = 58 }, ability = "Guts",
-		learnset = { { 1, "tackle" }, { 1, "ki_blast" }, { 6, "rapid_strikes" }, { 10, "focus" }, { 14, "iron_fist" }, { 19, "radiant_wave" } },
+		learnset = { { 1, "tackle" }, { 4, "focus" }, { 7, "ki_blast" }, { 9, "rapid_strikes" }, { 14, "iron_fist" }, { 19, "radiant_wave" } },
 		evolvesTo = { id = "gen_awakened", level = 28 },
 		model = { skin = Color3.fromRGB(241, 194, 158), hair = 91966465951243, face = 7317793, shirt = 0, pants = 0,
 			acc = { { id = 16152234430, type = "Jacket", layered = true }, { id = 123669683718927, type = "Face" } }, scale = 0.78 },

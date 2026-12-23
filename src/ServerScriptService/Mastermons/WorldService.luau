@@ -1259,6 +1259,10 @@ function WorldService.init()
 	end
 
 	BattleService.onEnd = function(player, b, result)
+		if result == "recruited" and b.kind == "wild" then
+			-- a catch in the tall grass counts as a won wild battle too
+			WorldService.questEvent(player, "defeat_wild", { zone = b.zone })
+		end
 		if result == "win" then
 			if b.kind == "wild" then
 				WorldService.questEvent(player, "defeat_wild", { zone = b.zone })

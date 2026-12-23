@@ -507,7 +507,7 @@ World.Quests = {
 		goal = { type = "choose_starter" }, reward = { items = { Potion = 2 } } },
 	{ id = "rival_kai", title = "Rival Showdown", desc = "Your rival Kai wants to battle! Face him in the lab.",
 		goal = { type = "rival_battle" }, reward = { items = { Potion = 2, RecruitScroll = 2 } } },
-	{ id = "wild_grass", title = "Into the Tall Grass", desc = "Go north through the Route 1 gate and win 3 battles in the tall grass.",
+	{ id = "wild_grass", title = "Into the Tall Grass", desc = "Go north through the Route 1 gate and win (or catch!) 3 battles in the tall grass.",
 		goal = { type = "defeat_wild", zone = "forest", count = 3 }, reward = { items = { RecruitScroll = 5 } } },
 	{ id = "first_bond", title = "Bonds Beyond Worlds", desc = "Weaken a wild hero and throw an Aniball to recruit it.",
 		goal = { type = "recruit", count = 1 }, reward = { items = { Potion = 3, TrainingScroll = 1 } } },
