@@ -161,15 +161,23 @@ function VFX.playKeyframes(model: Model?, name: string, onMarker: ((string) -> (
 	if not next(motors) then
 		return nil
 	end
-	-- pause the idle loop so it doesn't fight the pose
+	-- fade the idle loop out so it doesn't fight the pose (and back in afterwards)
 	local paused = {}
 	local hum = model:FindFirstChildOfClass("Humanoid")
 	local animator = hum and hum:FindFirstChildOfClass("Animator")
 	if animator then
 		for _, tr in animator:GetPlayingAnimationTracks() do
-			tr:Stop(0.05)
+			tr:Stop(0.15)
 			table.insert(paused, tr)
 		end
+	end
+	local frames, values = anim.frames, anim.values
+	local n = #frames
+	local BLEND_IN, BLEND_OUT = 0.12, 0.18
+	-- Catmull-Rom through the keyframes: smooth velocity across keys instead of linear "robot" segments
+	local function cubic(p0: number, p1: number, p2: number, p3: number, t: number): number
+		local t2, t3 = t * t, t * t * t
+		return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
 	end
 	local fired = {}
 	local t0 = os.clock()
@@ -192,7 +200,7 @@ function VFX.playKeyframes(model: Model?, name: string, onMarker: ((string) -> (
 			end
 			for _, tr in paused do
 				if tr.Looped then
-					tr:Play(0.2)
+					tr:Play(0.25)
 				end
 			end
 			done:Fire()
@@ -200,14 +208,24 @@ function VFX.playKeyframes(model: Model?, name: string, onMarker: ((string) -> (
 			return
 		end
 		local f = t * anim.rate + 1
-		local i = math.floor(f)
-		local alpha = f - i
-		local A = anim.frames[math.min(i, #anim.frames)]
-		local B = anim.frames[math.min(i + 1, #anim.frames)]
-		for part, cf in A do
+		local i = math.clamp(math.floor(f), 1, n)
+		local alpha = math.clamp(f - i, 0, 1)
+		-- weight eases the pose in from the rest pose and back out at the end
+		local w = math.min(1, t / BLEND_IN, (anim.length - t) / BLEND_OUT)
+		w = w * w * (3 - 2 * w)
+		local i0, i2, i3 = math.max(i - 1, 1), math.min(i + 1, n), math.min(i + 2, n)
+		for part, _ in frames[i] do
 			local m = motors[part]
 			if m then
-				m.Transform = cf:Lerp(B[part], alpha)
+				local cf: CFrame
+				if values then
+					local a, b, c, d = values[i0][part], values[i][part], values[i2][part], values[i3][part]
+					cf = CFrame.new(cubic(a[1], b[1], c[1], d[1], alpha), cubic(a[2], b[2], c[2], d[2], alpha), cubic(a[3], b[3], c[3], d[3], alpha))
+						* CFrame.Angles(cubic(a[4], b[4], c[4], d[4], alpha), cubic(a[5], b[5], c[5], d[5], alpha), cubic(a[6], b[6], c[6], d[6], alpha))
+				else
+					cf = frames[i][part]:Lerp(frames[i2][part], alpha)
+				end
+				m.Transform = w >= 1 and cf or CFrame.identity:Lerp(cf, w)
 			end
 		end
 	end)
@@ -251,13 +269,32 @@ function VFX.damageNumber(model: Model?, text: string, color: Color3)
 	l.Text = text
 	l.TextColor3 = color
 	l.TextStrokeTransparency = 0
+	l.AnchorPoint = Vector2.new(0.5, 0.5)
+	l.Position = UDim2.fromScale(0.5, 0.5)
+	l.Size = UDim2.fromScale(0.2, 0.2)
+	l.Rotation = math.random(-8, 8)
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 3
+	stroke.Color = Color3.new(0, 0, 0)
+	stroke.Parent = l
+	local grad = Instance.new("UIGradient")
+	grad.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 200))
+	grad.Rotation = 90
+	grad.Parent = l
 	l.Parent = bb
+	bb.Size = UDim2.fromOffset(200, 80)
 	bb.Parent = holder
-	tween(bb, 0.9, { StudsOffset = bb.StudsOffset + Vector3.new(0, 3, 0) })
-	task.delay(0.5, function()
-		tween(l, 0.4, { TextTransparency = 1, TextStrokeTransparency = 1 })
+	-- pop: overshoot big, settle, float up and fade
+	tween(l, 0.14, { Size = UDim2.fromScale(1.25, 1.25) }, Enum.EasingStyle.Back)
+	task.delay(0.14, function()
+		tween(l, 0.12, { Size = UDim2.fromScale(1, 1) })
 	end)
-	Debris:AddItem(bb, 1)
+	tween(bb, 1.1, { StudsOffset = bb.StudsOffset + Vector3.new(0, 3.5, 0) })
+	task.delay(0.7, function()
+		tween(l, 0.4, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		tween(stroke, 0.4, { Transparency = 1 })
+	end)
+	Debris:AddItem(bb, 1.2)
 end
 
 ---------------------------------------------------------------------------
@@ -854,10 +891,29 @@ function VFX.formAnim(model: Model?, name: string, color: Color3)
 	})
 end
 
+-- per-move motions and element looks (Shared.MoveFX); moves it doesn't know fall back to the styles above
+local MoveFX = require(script.Parent.MoveFX)
+MoveFX.init({
+	neon = neon,
+	emitter = emitter,
+	anchorAt = anchorAt,
+	shake = shake,
+	root = root,
+	center = center,
+	impact = VFX.impact,
+	flashHit = VFX.flashHit,
+})
+
 -- Plays a move. big = super effective / crit / high-power for extra punch.
-function VFX.move(style: string, attacker: Model?, defender: Model?, color: Color3, big: boolean, animId: string?)
+-- moveId / userId (the attacker's character id) pick a dedicated effect from MoveFX when there is one.
+function VFX.move(style: string, attacker: Model?, defender: Model?, color: Color3, big: boolean, animId: string?, moveId: string?, userId: string?)
 	if attacker then
 		VFX.playAnim(attacker, animId)
+	end
+	if moveId and MoveFX.config(moveId, userId) then
+		if MoveFX.play(moveId, userId, attacker, defender, big) then
+			return
+		end
 	end
 	local sfx = STYLE_SFX[style]
 	if sfx and sfx ~= "hit" then

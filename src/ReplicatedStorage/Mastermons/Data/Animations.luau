@@ -60,7 +60,9 @@ function A.get(name: string)
 		return nil
 	end
 	local frames = {}
+	local values = {}
 	for row in string.gmatch(r.data, "[^;]+") do
+		local vals = {}
 		local v = {}
 		for n in string.gmatch(row, "-?%d+") do
 			table.insert(v, tonumber(n) / 1000)
@@ -84,10 +86,13 @@ function A.get(name: string)
 				end
 			end
 			f[col[1]] = CFrame.new(pos) * CFrame.Angles(rx, ry, rz)
+			vals[col[1]] = { pos.X, pos.Y, pos.Z, rx, ry, rz }
 		end
 		table.insert(frames, f)
+		table.insert(values, vals)
 	end
-	local anim = { rate = r.rate, length = r.length, markers = r.markers, frames = frames }
+	-- values: the same keyframes as plain numbers, for smooth (cubic) interpolation in VFX.playKeyframes
+	local anim = { rate = r.rate, length = r.length, markers = r.markers, frames = frames, values = values }
 	cache[name] = anim
 	return anim
 end

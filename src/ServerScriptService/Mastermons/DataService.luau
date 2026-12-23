@@ -143,6 +143,52 @@ function DataService.addItems(player: Player, items: { [string]: number })
 	end
 end
 
+-- Where the current quest wants you to go (for the quest arrow). Returns a list of positions (the client picks the nearest).
+local function markerPos(name: string?): Vector3?
+	local w = workspace:FindFirstChild("World")
+	local mk = w and w:FindFirstChild("NPCMarkers")
+	local m = mk and name and mk:FindFirstChild(name)
+	return m and m:IsA("BasePart") and m.Position or nil
+end
+local function zonePositions(zoneId: string?): { Vector3 }
+	local out = {}
+	local w = workspace:FindFirstChild("World")
+	local zs = w and w:FindFirstChild("EncounterZones")
+	for _, z in (zs and zs:GetChildren() or {}) do
+		if z:IsA("BasePart") and (zoneId == nil or z:GetAttribute("ZoneId") == zoneId) then
+			table.insert(out, z.Position)
+		end
+	end
+	return out
+end
+local function questTargets(p: any, q: any): { Vector3 }?
+	if not q then
+		return nil
+	end
+	local g = q.goal
+	local function npcPos(role: string?, id: string?)
+		for nid, npc in World.NPCs do
+			if (id and nid == id) or (role and npc.role == role) then
+				return markerPos(npc.marker)
+			end
+		end
+		return nil
+	end
+	local pos
+	if g.type == "choose_starter" then
+		pos = npcPos("professor")
+	elseif g.type == "rival_battle" then
+		pos = npcPos(nil, "rival_kai")
+	elseif g.npc then
+		pos = npcPos(nil, g.npc)
+	elseif g.zone then
+		return zonePositions(g.zone)
+	elseif g.type == "recruit" or g.type == "defeat_wild" then
+		return zonePositions(nil)
+	end
+	return pos and { pos } or nil
+end
+
 local function summarize(m: any)
 	local c = Characters.List[m.id]
 	local st = BattleMath.stats(m.id, m.level)
@@ -150,7 +196,7 @@ local function summarize(m: any)
 		uid = m.uid, id = m.id, name = c.name, universe = c.universe, types = c.types, rarity = c.rarity,
 		level = m.level, hp = m.hp or st.hp, maxHp = st.hp, stats = st, ability = c.ability,
 		xp = m.xp, xpNext = BattleMath.xpForLevel(m.level + 1), xpCur = BattleMath.xpForLevel(m.level),
-		moves = Characters.movesAtLevel(m.id, m.level),
+		moves = Characters.knownMoves(m),
 		special = (function()
 			-- power-up ability learned by level (e.g. Godspeed), shown in the summary
 			local Moves = require(game:GetService("ReplicatedStorage").Mastermons.Data.Moves)
@@ -200,7 +246,18 @@ function DataService.push(player: Player)
 		party = party,
 		box = box,
 		items = p.items,
-		quest = q and { title = q.title, desc = q.desc, progress = p.quest.progress, count = q.goal.count } or nil,
+		quest = q and { id = q.id, title = q.title, desc = q.desc, progress = p.quest.progress, count = q.goal.count, targets = questTargets(p, q) } or nil,
+		travel = (function()
+			local t = {}
+			local visited = p.flags and p.flags.healers or {}
+			local last = p.flags and p.flags.lastHealer
+			for _, s in World.TravelSpots or {} do
+				local npc = World.NPCs[s.healer]
+				local open = s.always or visited[s.healer] or (npc and npc.marker == last)
+				table.insert(t, { id = s.healer, name = s.name, open = open and true or false })
+			end
+			return t
+		end)(),
 		dex = { seen = seen, owned = owned, total = total, ownedIds = p.dex.owned, seenIds = p.dex.seen },
 	})
 end

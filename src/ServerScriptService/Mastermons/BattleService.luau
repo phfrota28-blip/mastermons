@@ -14,6 +14,7 @@ local Net = require(M.Shared.Net)
 local DataService = require(script.Parent.DataService)
 local RigFactory = require(script.Parent.RigFactory)
 local Weapons = require(script.Parent.Weapons)
+local MoveLearn = require(script.Parent.MoveLearn)
 
 local CFG = GameConfig.Battle
 local BattleService = {}
@@ -42,7 +43,7 @@ local function makeCombatant(charId: string, level: number, member: any?)
 		id = charId, name = c.name, level = level, types = c.types, ability = c.ability,
 		stats = st, maxHp = st.hp, hp = hp, stages = { atk = 0, def = 0, spd = 0 },
 		energy = CFG.EnergyStart,
-		moves = Characters.movesAtLevel(charId, level), member = member, participated = false,
+		moves = member and Characters.knownMoves(member) or Characters.movesAtLevel(charId, level), member = member, participated = false,
 	}
 end
 
@@ -85,7 +86,7 @@ end
 local function snapshot(b: any)
 	local team = {}
 	for i, c in b.sides[1].team do
-		table.insert(team, { index = i, name = c.name, level = c.level, hp = c.hp, maxHp = c.maxHp, types = c.types, active = (i == b.sides[1].active) })
+		table.insert(team, { index = i, id = c.id, name = c.name, level = c.level, hp = c.hp, maxHp = c.maxHp, types = c.types, active = (i == b.sides[1].active) })
 	end
 	local enemyLeft = 0
 	for _, c in b.sides[2].team do
@@ -131,7 +132,9 @@ end
 local function buildArena(b: any)
 	-- Prebuilt themed arenas live in ServerStorage.ArenaTemplates (forest / island / cavern / boss).
 	local templates = game:GetService("ServerStorage"):FindFirstChild("ArenaTemplates")
-	local key = (b.kind == "boss" and "boss") or b.zone or "forest"
+	-- an encounter zone can borrow another arena (e.g. echo_cave -> cavern)
+	local enc = b.zone and World.Encounters[b.zone]
+	local key = (b.kind == "boss" and "boss") or (enc and enc.arena) or b.zone or "forest"
 	local template = templates and (templates:FindFirstChild(key) or templates:FindFirstChild("forest"))
 	if template then
 		local m = template:Clone()
@@ -517,6 +520,10 @@ local function aiChoose(b: any, side: number?, tside: number?)
 				end
 			end
 			score *= b.rng:NextNumber(0.75, 1.25)
+			if b.gentle and score > 0 then
+				-- a rookie trainer (the first rival fight): any usable move, no type-advantage hunting
+				score = b.rng:NextNumber(1, 100)
+			end
 			if score > bestScore then
 				best, bestScore = mid, score
 			end
@@ -545,21 +552,27 @@ local function grantXp(b: any, defeated: any, ev: { any })
 			local amount = c.participated and gain or math.floor(gain / 2)
 			local m = c.member
 			m.xp += amount
-			table.insert(ev, { t = "msg", text = c.name .. " gained " .. amount .. " XP!" })
+			table.insert(ev, { t = "msg", text = c.name .. " gained " .. amount .. " XP!", xp = true })
 			while m.level < 100 and m.xp >= BattleMath.xpForLevel(m.level + 1) do
-				local oldMoves = Characters.movesAtLevel(m.id, m.level)
+				MoveLearn.lock(m)
+				local before = BattleMath.stats(m.id, m.level)
 				m.level += 1
 				local st = BattleMath.stats(m.id, m.level)
 				local ratio = c.hp / c.maxHp
 				c.level, c.stats, c.maxHp = m.level, st, st.hp
 				c.hp = math.max(1, math.floor(st.hp * ratio))
-				c.moves = Characters.movesAtLevel(m.id, m.level)
-				table.insert(ev, { t = "levelup", text = c.name .. " grew to level " .. m.level .. "!", side = 1, index = table.find(b.sides[1].team, c) })
-				for _, mid in c.moves do
-					if not table.find(oldMoves, mid) then
-						table.insert(ev, { t = "msg", text = c.name .. " learned " .. Moves[mid].name .. "!" })
+				local index = table.find(b.sides[1].team, c)
+				table.insert(ev, { t = "levelup", text = c.name .. " grew to level " .. m.level .. "!", side = 1, index = index, xp = true, important = true,
+					id = m.id, level = m.level, before = before, after = st })
+				-- new moves: learned at once with a free slot, otherwise the player picks one to forget (or gives up)
+				for _, r in MoveLearn.levelUp(b.player, m, m.level - 1) do
+					if r.prompt then
+						table.insert(ev, { t = "learnmove", prompt = r.prompt, index = index })
+					else
+						table.insert(ev, { t = "msg", text = r.text, xp = true, important = true })
 					end
 				end
+				c.moves = table.clone(m.moves)
 			end
 		end
 	end
@@ -572,15 +585,38 @@ local function evolveParty(player: Player): { any }
 		local c = Characters.List[m.id]
 		if c.evolvesTo and m.level >= c.evolvesTo.level then
 			local from = c.name
+			local fromId = m.id
 			m.id = c.evolvesTo.id
 			p.dex.owned[m.id] = true
 			p.dex.seen[m.id] = true
-			table.insert(out, { from = from, to = Characters.List[m.id].name, id = m.id })
+			-- the evolved form may know moves this member doesn't: learned or offered (prompts)
+			local learned, prompts = {}, {}
+			for _, r in MoveLearn.evolved(player, m) do
+				if r.prompt then
+					table.insert(prompts, r.prompt)
+				else
+					table.insert(learned, r.text)
+				end
+			end
+			table.insert(out, { from = from, to = Characters.List[m.id].name, id = m.id, learned = learned, prompts = prompts, fromId = fromId })
 		end
 	end
 	return out
 end
 BattleService.evolveParty = evolveParty
+
+-- the player swapped a move: the fighter on the field uses the new set right away
+MoveLearn.onChanged = function(player: Player, m: any)
+	local b = BattleService.Active[player]
+	if b and not b.done then
+		for _, c in b.sides[1].team do
+			if c.member == m then
+				c.moves = Characters.knownMoves(m)
+			end
+		end
+	end
+	DataService.push(player)
+end
 
 ---------------------------------------------------------------------------
 -- Ending
@@ -929,10 +965,11 @@ local function resolveTurn(b: any, action: any)
 			local success = b.rng:NextNumber() < chance
 			local shakes = success and 3 or b.rng:NextInteger(0, 2)
 			if success then
+				local isNew = not (p.dex and p.dex.owned and p.dex.owned[foe.id])
 				local where = DataService.addCharacter(player, foe.id, foe.level)
 				local list = where == "party" and p.party or p.box
 				list[#list].hp = foe.hp
-				table.insert(ev, { t = "recruit", success = true, shakes = 3, text = foe.name .. " joined your team!" .. (where == "box" and " (sent to your Box)" or "") })
+				table.insert(ev, { t = "recruit", success = true, shakes = 3, id = foe.id, isNew = isNew, text = foe.name .. " joined your team!" .. (where == "box" and " (sent to your Box)" or "") })
 				if BattleService.onRecruit then
 					BattleService.onRecruit(player, foe.id)
 				end
@@ -1078,6 +1115,8 @@ function BattleService.start(player: Player, opts: any): boolean
 	nextId += 1
 	local b = {
 		id = nextId, slot = slot, player = player, kind = opts.kind, npcId = opts.npcId, zone = opts.zone, story = opts.story,
+		-- wild Animons (and the first rival) pick any usable move, like wild monsters in the classics
+		gentle = opts.gentle or opts.kind == "wild",
 		sides = { { team = myTeam, active = lead }, { team = foes, active = 1 } },
 		origin = CFG.ArenaOrigin + Vector3.new(slot * CFG.ArenaSpacing, 0, 0),
 		mustSwitch = false, rng = Random.new(), turn = 0, done = false, busy = false,

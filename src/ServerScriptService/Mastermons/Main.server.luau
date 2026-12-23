@@ -12,6 +12,7 @@ local Net = require(M.Shared.Net)
 local DataService = require(script.Parent.DataService)
 local BattleService = require(script.Parent.BattleService)
 local WorldService = require(script.Parent.WorldService)
+local MoveLearn = require(script.Parent.MoveLearn)
 
 Players.CharacterAutoLoads = false
 
@@ -156,6 +157,26 @@ Net.func("TeamAction").OnServerInvoke = function(player, op, uid)
 		table.remove(p.party, pi)
 		table.insert(p.box, pm)
 		msg = Characters.List[pm.id].name .. " was sent to the Box."
+	elseif op == "up" and pi then
+		if pi <= 1 then
+			return false, "Already first in the team."
+		end
+		p.party[pi], p.party[pi - 1] = p.party[pi - 1], p.party[pi]
+		msg = Characters.List[pm.id].name .. " moved up."
+	elseif op == "potion" and (pm or bm) then
+		local m = pm or bm
+		if (p.items.Potion or 0) <= 0 then
+			return false, "No Potions left."
+		end
+		local maxHp = BattleMath.stats(m.id, m.level).hp
+		local hp = m.hp or maxHp
+		if hp >= maxHp then
+			return false, Characters.List[m.id].name .. " already has full HP."
+		end
+		p.items.Potion -= 1
+		local newHp = math.min(maxHp, hp + math.ceil(maxHp / 2))
+		m.hp = newHp >= maxHp and nil or newHp
+		msg = Characters.List[m.id].name .. " recovered " .. (newHp - hp) .. " HP!"
 	elseif op == "toParty" and bi then
 		if #p.party >= GameConfig.Party.MaxSize then
 			return false, "Your team is full (6)."
@@ -172,13 +193,32 @@ Net.func("TeamAction").OnServerInvoke = function(player, op, uid)
 			return false, "Already at max level."
 		end
 		p.items.TrainingScroll -= 1
+		MoveLearn.lock(m)
 		m.level += 1
 		m.xp = math.max(m.xp, BattleMath.xpForLevel(m.level))
 		msg = Characters.List[m.id].name .. " grew to level " .. m.level .. "!"
+		local results = MoveLearn.levelUp(player, m, m.level - 1)
 		local evolutions = BattleService.evolveParty(player)
 		for _, e in evolutions do
 			msg ..= "  " .. e.from .. " evolved into " .. e.to .. "!"
+			for _, t in e.learned or {} do
+				table.insert(results, { text = t })
+			end
+			for _, pr in e.prompts or {} do
+				table.insert(results, { prompt = pr })
+			end
 		end
+		local learnedLines = {}
+		for _, r in results do
+			if r.text then
+				table.insert(learnedLines, r.text)
+			end
+		end
+		if #learnedLines > 0 then
+			msg ..= "  " .. table.concat(learnedLines, "  ")
+		end
+		-- moves that need a choice: ask once the team menu has shown the result
+		task.delay(0.6, MoveLearn.deliver, player, results)
 	else
 		return false, "Not possible."
 	end
@@ -237,6 +277,7 @@ Net.event("SaveSettings").OnServerEvent:Connect(function(player, t)
 		music = num(t.music, 0, 1, 1),
 		sfx = num(t.sfx, 0, 1, 1),
 		followers = t.followers ~= false,
+		questArrow = t.questArrow ~= false,
 	}
 end)
 -- Codes (settings menu). ANIMONDEV is a tester code: only works in Studio or for the game's owner.
@@ -288,5 +329,51 @@ Net.func("RedeemCode").OnServerInvoke = function(player: Player, code: any)
 	end
 	return true, c.run(player, p)
 end
+
+-- Fast Travel (Map button): warp to a Healing House you have already used.
+local lastTravel: { [Player]: number } = {}
+Net.func("FastTravel").OnServerInvoke = function(player: Player, healerId: any)
+	local p = DataService.get(player)
+	if not p or typeof(healerId) ~= "string" then
+		return false, "Not possible."
+	end
+	if player:GetAttribute("InBattle") or player:GetAttribute("InDialog") or player:GetAttribute("Customizing") or player:GetAttribute("Fishing") then
+		return false, "You can't travel right now."
+	end
+	if #p.party + #p.box == 0 then
+		return false, "Get your first partner from Professor Kiri first!"
+	end
+	if os.clock() - (lastTravel[player] or 0) < 3 then
+		return false, "Wait a moment..."
+	end
+	local spot
+	for _, s in World.TravelSpots do
+		if s.healer == healerId then
+			spot = s
+		end
+	end
+	local npc = World.NPCs[healerId]
+	if not spot or not npc then
+		return false, "Unknown place."
+	end
+	local visited = p.flags and p.flags.healers or {}
+	if not (spot.always or visited[healerId] or (p.flags and p.flags.lastHealer == npc.marker)) then
+		return false, "Heal your team there once to unlock it."
+	end
+	local w = workspace:FindFirstChild("World")
+	local mk = w and w:FindFirstChild("NPCMarkers")
+	local m = mk and mk:FindFirstChild(npc.marker) :: BasePart?
+	local char = player.Character
+	if not m or not char or not char:FindFirstChild("HumanoidRootPart") then
+		return false, "Not possible."
+	end
+	lastTravel[player] = os.clock()
+	local front = m.Position + m.CFrame.LookVector * 6 + Vector3.new(0, 3, 0)
+	char:PivotTo(CFrame.lookAt(front, Vector3.new(m.Position.X, front.Y, m.Position.Z)))
+	return true, "Welcome to " .. spot.name .. "!"
+end
+Players.PlayerRemoving:Connect(function(player)
+	lastTravel[player] = nil
+end)
 
 require(script.Parent.RigFactory).prebuildRoster()

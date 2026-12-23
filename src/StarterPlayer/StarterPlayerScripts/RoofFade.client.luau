@@ -8,9 +8,14 @@ local buildings = {}
 local function scan()
 	buildings = {}
 	for _, m in workspace:GetDescendants() do
-		if m:IsA("Model") and m:GetAttribute("FadeRoof") then
-			local zone = m:FindFirstChild("Interior")
-			if zone then
+		if (m:IsA("Model") or m:IsA("Folder")) and m:GetAttribute("FadeRoof") then
+			-- the zone is a Part named FadeZone, or Interior when that is a Part (in the Volt Gym, Interior is the
+			-- folder of the hall's parts and the server adds a FadeZone)
+			local zone = m:FindFirstChild("FadeZone")
+			if not (zone and zone:IsA("BasePart")) then
+				zone = m:FindFirstChild("Interior")
+			end
+			if zone and zone:IsA("BasePart") then
 				local parts = {}
 				for _, d in m:GetDescendants() do
 					if d:IsA("BasePart") and d:GetAttribute("Fade") then

@@ -12,6 +12,7 @@ local Net = require(M.Shared.Net)
 local DataService = require(script.Parent.DataService)
 local RigFactory = require(script.Parent.RigFactory)
 local BattleService = require(script.Parent.BattleService)
+local MoveLearn = require(script.Parent.MoveLearn)
 
 local WorldService = {}
 
@@ -138,12 +139,29 @@ handlers.quest = function(player: Player, id: string, npc: any)
 	end
 end
 
+-- the healing machine scene on the client: each partner's HP refills from what it was
+local function healScene(player: Player)
+	local p = DataService.get(player)
+	local Math = require(M.Shared.BattleMath)
+	local team = {}
+	for _, m in p.party do
+		local max = Math.stats(m.id, m.level).hp
+		table.insert(team, { id = m.id, level = m.level, frac = math.clamp((m.hp or max) / max, 0, 1) })
+	end
+	Net.event("HealFx"):FireClient(player, team)
+	task.wait(1.9 + 0.28 * #team)
+end
+
 handlers.healer = function(player: Player, id: string, npc: any)
 	local p = DataService.get(player)
+	healScene(player)
 	DataService.healAll(player)
 	-- remember this Healing House: losing a battle sends you back here
 	p.flags = p.flags or {}
 	p.flags.lastHealer = npc.marker
+	-- unlocks this Healing House as a Fast Travel spot (Map button)
+	p.flags.healers = p.flags.healers or {}
+	p.flags.healers[id] = true
 	local lines = table.clone(npc.lines)
 	if p.quest.done.wild_grass and (p.items.RecruitScroll or 0) < 3 then
 		p.items.RecruitScroll = 3
@@ -384,6 +402,7 @@ handlers.mom = function(player: Player, id: string, npc: any)
 		WorldService.dialog(player, npc.name, { "The lab is at the south end of the village. Professor Kiri is waiting!" })
 		return
 	end
+	healScene(player)
 	DataService.healAll(player)
 	DataService.push(player)
 	local lines = table.clone(npc.lines)
@@ -450,7 +469,7 @@ function WorldService.rivalScene(player: Player, starterId: string?)
 		return
 	end
 	DataService.healAll(player)
-	local started = BattleService.start(player, { kind = "trainer", enemies = { { id = counter, level = World.StarterLevel } }, npcId = "rival_kai", story = true })
+	local started = BattleService.start(player, { kind = "trainer", enemies = { { id = counter, level = World.StarterLevel } }, npcId = "rival_kai", story = true, gentle = true })
 	if started then
 		task.wait(1)
 		while player.Parent and player:GetAttribute("InBattle") do
@@ -624,16 +643,27 @@ function WorldService.riftScene(player: Player)
 			DataService.push(player)
 			WorldService.dialog(player, zed.name, { "Tch! Team Rift won't forget this!" })
 			WorldService.dialog(player, vex.name, { "The boss is gonna be furious... Run!" })
+			local leaving = 0
 			for _, k in { "zed", "vex" } do
 				local r = rigs[k]
 				if r then
+					leaving += 1
 					task.spawn(function()
-						walkRig(r, CFrame.lookAt(r:GetPivot().Position, r:GetPivot().Position + right) + right * 40, 22)
+						walkRig(r, CFrame.lookAt(r:GetPivot().Position, r:GetPivot().Position + right) + right * 60, 18)
 						r:Destroy()
+						leaving -= 1
 					end)
 				end
 			end
+			-- Kai only calls the player after both grunts are gone
+			local waitStart = os.clock()
+			while leaving > 0 and os.clock() - waitStart < 8 do
+				task.wait(0.1)
+			end
 			task.wait(1)
+			if not player.Parent then
+				return
+			end
 			WorldService.dialog(player, kaiName, {
 				"Ha! We make a pretty good team... but don't get the wrong idea!",
 				"I saw you take the Tide Badge. While you were in that tower, I trained nonstop.",
@@ -762,19 +792,31 @@ function WorldService.addCoins(player: Player, amount: number)
 end
 
 -- XP outside battle (fishing): levels up the member and evolves the party if needed
-local function giveXp(player: Player, m: any, amount: number): { string }
+-- (new moves that need a choice are returned as prompts, shown after the dialog)
+local function giveXp(player: Player, m: any, amount: number): ({ string }, { any })
 	local lines = {}
+	local prompts = {}
 	local name = Characters.List[m.id].name
 	m.xp = (m.xp or 0) + amount
 	table.insert(lines, name .. " gained " .. amount .. " XP!")
 	while m.level < 100 and m.xp >= BattleMath.xpForLevel(m.level + 1) do
+		MoveLearn.lock(m)
 		m.level += 1
 		table.insert(lines, name .. " grew to level " .. m.level .. "!")
+		for _, r in MoveLearn.levelUp(player, m, m.level - 1) do
+			table.insert(r.prompt and prompts or lines, r.prompt and r or r.text)
+		end
 	end
 	for _, e in BattleService.evolveParty(player) do
 		table.insert(lines, "What? " .. e.from .. " evolved into " .. e.to .. "!")
+		for _, t in e.learned or {} do
+			table.insert(lines, t)
+		end
+		for _, pr in e.prompts or {} do
+			table.insert(prompts, { prompt = pr })
+		end
 	end
-	return lines
+	return lines, prompts
 end
 
 ---------------------------------------------------------------------------
@@ -810,6 +852,95 @@ local function setupAquaGym(worldFolder: Instance)
 	local leave = Instance.new("ProximityPrompt")
 	leave.ActionText = "Leave"
 	leave.ObjectText = "Aqua Gym"
+	leave.KeyboardKeyCode = Enum.KeyCode.E
+	leave.MaxActivationDistance = 8
+	leave.RequiresLineOfSight = false
+	leave.Parent = exitPad
+	leave.Triggered:Connect(function(player)
+		local out = door.Position + Vector3.new(0, 0, -6)
+		teleport(player, CFrame.lookAt(out, out + Vector3.new(0, 0, -1)))
+	end)
+end
+
+-- The Volt Gym hall has a solid ceiling and a tall front wall, so the top-down camera can't see in. Mark them so the
+-- client's RoofFade hides them while the player is inside (same as the Aqua Gym), with a FadeZone covering the hall.
+local function markVoltGymFade(gym: Instance, inn: Instance)
+	local parts: { BasePart } = {}
+	for _, d in inn:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(parts, d)
+		end
+	end
+	if #parts == 0 then
+		return
+	end
+	local lo, hi = parts[1].Position, parts[1].Position
+	for _, p in parts do
+		local h = p.Size / 2
+		lo = lo:Min(p.Position - h)
+		hi = hi:Max(p.Position + h)
+	end
+	local floor = inn:FindFirstChild("Floor") :: BasePart?
+	local floorY = floor and (floor.Position.Y + floor.Size.Y / 2) or lo.Y
+	local front = inn:FindFirstChild("WallS") :: BasePart?
+	local frontZ = front and front.Position.Z or hi.Z
+	for _, p in parts do
+		local n = p.Name
+		local onCeiling = n == "Ceiling" or n:sub(1, 9) == "CeilLight"
+		-- the front (south) wall and whatever hangs high on it (the big clock), which sit between camera and player
+		-- (the exit door too: right next to it, it filled the whole screen; the yellow ExitPad stays visible)
+		local onFront = n == "WallS" or n == "ExitDoor" or n == "ExitFrame" or (p.Position.Z > frontZ - 6 and p.Position.Y > floorY + 10)
+		if onCeiling or onFront then
+			p:SetAttribute("Fade", true)
+		end
+	end
+	local zone = Instance.new("Part")
+	zone.Name = "FadeZone"
+	zone.Anchored = true
+	zone.CanCollide = false
+	zone.CanQuery = false
+	zone.CanTouch = false
+	zone.Transparency = 1
+	zone.Size = hi - lo
+	zone.CFrame = CFrame.new((lo + hi) / 2)
+	zone.Parent = gym
+	gym:SetAttribute("FadeRoof", true)
+end
+
+-- Volt Gym (Redbrook City): it's inside the clock tower. The City Hall door teleports into the hall built away from the city
+local function setupVoltGym(worldFolder: Instance)
+	local city = worldFolder:FindFirstChild("BrickCity")
+	local gym = city and city:FindFirstChild("VoltGym")
+	local hall = city and city:FindFirstChild("Landmarks") and city.Landmarks:FindFirstChild("CityHall")
+	local inn = gym and gym:FindFirstChild("Interior")
+	local door = hall and hall:FindFirstChild("Door") :: BasePart?
+	local arrive = inn and inn:FindFirstChild("Arrive") :: BasePart?
+	local exitPad = inn and inn:FindFirstChild("ExitPad") :: BasePart?
+	if not (door and arrive and exitPad) then
+		warn("[Mastermons] Volt Gym parts missing")
+		return
+	end
+	markVoltGymFade(gym :: Instance, inn :: Instance)
+	local function teleport(player: Player, cf: CFrame)
+		local char = player.Character
+		if char and not player:GetAttribute("InBattle") and not player:GetAttribute("InDialog") then
+			char:PivotTo(cf)
+		end
+	end
+	local enter = Instance.new("ProximityPrompt")
+	enter.ActionText = "Enter"
+	enter.ObjectText = "Volt Gym"
+	enter.KeyboardKeyCode = Enum.KeyCode.E
+	enter.MaxActivationDistance = 9
+	enter.RequiresLineOfSight = false
+	enter.Parent = door
+	enter.Triggered:Connect(function(player)
+		local p = arrive.Position + Vector3.new(0, 3, 0)
+		teleport(player, CFrame.lookAt(p, p + Vector3.new(0, 0, -1)))
+	end)
+	local leave = Instance.new("ProximityPrompt")
+	leave.ActionText = "Leave"
+	leave.ObjectText = "Volt Gym"
 	leave.KeyboardKeyCode = Enum.KeyCode.E
 	leave.MaxActivationDistance = 8
 	leave.RequiresLineOfSight = false
@@ -918,9 +1049,12 @@ local function setupFishing(worldFolder: Instance)
 			local lead = p.party[1]
 			local amount = rng:NextInteger(reward.min, reward.max)
 			stop(player, "You caught a shiny Tide Fish! Your team feels stronger.")
-			local lines = giveXp(player, lead, amount)
+			local lines, prompts = giveXp(player, lead, amount)
 			DataService.push(player)
-			task.spawn(WorldService.dialog, player, "Fishing", lines)
+			task.spawn(function()
+				WorldService.dialog(player, "Fishing", lines)
+				MoveLearn.deliver(player, prompts)
+			end)
 		else
 			local e = pickFrom(cfg.animons.table, rng)
 			local level = rng:NextInteger(cfg.animons.levels[1], cfg.animons.levels[2])
@@ -1171,6 +1305,10 @@ function WorldService.init()
 	end
 
 	BattleService.onEnd = function(player, b, result)
+		if result == "recruited" and b.kind == "wild" then
+			-- a catch in the tall grass counts as a won wild battle too
+			WorldService.questEvent(player, "defeat_wild", { zone = b.zone })
+		end
 		if result == "win" then
 			if b.kind == "wild" then
 				WorldService.questEvent(player, "defeat_wild", { zone = b.zone })
@@ -1190,6 +1328,14 @@ function WorldService.init()
 					task.delay(2, function()
 						WorldService.notify(player, "You got " .. prize .. " coins for winning!", Color3.fromRGB(255, 214, 80))
 					end)
+					-- secret battles: the first win also gives npc.reward (e.g. a character)
+					if npc.reward then
+						local text = giveRewards(player, npc.reward)
+						DataService.push(player)
+						task.delay(4, function()
+							WorldService.notify(player, (npc.rewardText or "Secret reward!") .. " " .. text, Color3.fromRGB(255, 120, 60))
+						end)
+					end
 				end
 				if npc and npc.badge then
 					local p = DataService.get(player)
@@ -1210,6 +1356,7 @@ function WorldService.init()
 
 	task.spawn(encounterLoop, worldFolder:WaitForChild("EncounterZones"))
 	setupAquaGym(worldFolder)
+	setupVoltGym(worldFolder)
 	setupFishing(worldFolder)
 	task.spawn(sightLoop)
 	task.spawn(storyGateLoop)

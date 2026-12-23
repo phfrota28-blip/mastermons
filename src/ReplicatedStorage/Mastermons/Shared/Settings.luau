@@ -5,6 +5,7 @@ local Settings = {
 	music = 1, -- 0..1
 	sfx = 1, -- 0..1
 	followers = true,
+	questArrow = true, -- arrow at your feet pointing to the current quest
 }
 
 local changed = Instance.new("BindableEvent")
@@ -21,7 +22,7 @@ local function save()
 		pendingSave = false
 		Net = Net or require(script.Parent.Net)
 		pcall(function()
-			Net.event("SaveSettings"):FireServer({ vfx = Settings.vfx, music = Settings.music, sfx = Settings.sfx, followers = Settings.followers })
+			Net.event("SaveSettings"):FireServer({ vfx = Settings.vfx, music = Settings.music, sfx = Settings.sfx, followers = Settings.followers, questArrow = Settings.questArrow })
 		end)
 	end)
 end
@@ -40,7 +41,7 @@ function Settings.load(t: any)
 	if typeof(t) ~= "table" then
 		return
 	end
-	for _, k in { "vfx", "music", "sfx", "followers" } do
+	for _, k in { "vfx", "music", "sfx", "followers", "questArrow" } do
 		if t[k] ~= nil and Settings[k] ~= t[k] then
 			Settings[k] = t[k]
 			changed:Fire(k, t[k])

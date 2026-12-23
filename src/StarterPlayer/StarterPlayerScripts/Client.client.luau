@@ -14,6 +14,7 @@ local Cam = require(Modules.CameraController)
 local HUD = require(Modules.HUD)
 local Custom = require(Modules.CustomizationUI)
 local Battle = require(Modules.BattleUI)
+local MainMenu = require(Modules.MainMenu)
 
 -- Camera is configured immediately, before anything else loads.
 Cam.init()
@@ -24,6 +25,12 @@ end)
 
 HUD.init()
 Battle.init()
+-- "wants to learn a new move" window for level-ups outside battle (fishing, Training Scroll)
+require(Modules.LearnMoveUI).init(function()
+	return Battle.active
+end, function(text)
+	HUD.toast(text, Color3.fromRGB(255, 214, 80))
+end)
 
 Battle.onStarted = function()
 	HUD.setVisible(false)
@@ -37,6 +44,26 @@ Custom.onClosed = function()
 	HUD.setVisible(true)
 end
 
+-- Title screen (PLAY / SETTINGS). First-join character customization waits until PLAY.
+local played = false
+local pendingCustomize = false
+local function openFirstCustomize()
+	task.spawn(function()
+		local char = player.Character or player.CharacterAdded:Wait()
+		char:WaitForChild("HumanoidRootPart")
+		task.wait(0.3)
+		HUD.setVisible(false)
+		Custom.open(nil)
+	end)
+end
+MainMenu.open(function()
+	played = true
+	if pendingCustomize then
+		pendingCustomize = false
+		openFirstCustomize()
+	end
+end)
+
 local firstProfile = true
 Net.event("Profile").OnClientEvent:Connect(function(profile)
 	HUD.profile = profile
@@ -44,17 +71,18 @@ Net.event("Profile").OnClientEvent:Connect(function(profile)
 		Settings.load(profile.settings)
 	end
 	HUD.render()
+	if MainMenu.isOpen then
+		HUD.setVisible(false)
+	end
 	if firstProfile then
 		firstProfile = false
 		if profile.avatar == nil then
-			-- first join: go straight to character customization
-			task.spawn(function()
-				local char = player.Character or player.CharacterAdded:Wait()
-				char:WaitForChild("HumanoidRootPart")
-				task.wait(0.3)
-				HUD.setVisible(false)
-				Custom.open(nil)
-			end)
+			-- first join: character customization right after the title screen
+			if played then
+				openFirstCustomize()
+			else
+				pendingCustomize = true
+			end
 		end
 	end
 end)
@@ -67,7 +95,9 @@ end)
 
 -- Re-apply the camera mode whenever the character respawns
 player.CharacterAdded:Connect(function()
-	if not Battle.active and not Custom.isOpen then
+	if MainMenu.isOpen then
+		Cam.setMode("menu")
+	elseif not Battle.active and not Custom.isOpen then
 		Cam.setMode("explore")
 	end
 end)
