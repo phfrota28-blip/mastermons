@@ -265,7 +265,9 @@ local function openTeam()
 		local y = 94
 		local function line(label, value, color)
 			UI.new("TextLabel", { Text = label, TextSize = 18, TextColor3 = T.muted, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.4, 0, 0, 22), Position = UDim2.fromOffset(0, y), Parent = right })
-			UI.new("TextLabel", { Text = value, TextSize = 18, TextColor3 = color or T.text, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, Size = UDim2.new(0.6, -150, 0, 22), Position = UDim2.new(0.4, 0, 0, y), Parent = right })
+			-- long values (an evolution name) shrink to fit instead of being cut off
+			UI.new("TextLabel", { Text = value, TextScaled = true, TextColor3 = color or T.text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.6, -150, 0, 22), Position = UDim2.new(0.4, 0, 0, y), Parent = right },
+				{ UI.new("UITextSizeConstraint", { MaxTextSize = 18, MinTextSize = 9 }) })
 			y += 24
 		end
 		line("HP", m.hp .. " / " .. m.maxHp)
