@@ -138,8 +138,22 @@ handlers.quest = function(player: Player, id: string, npc: any)
 	end
 end
 
+-- the healing machine scene on the client: each partner's HP refills from what it was
+local function healScene(player: Player)
+	local p = DataService.get(player)
+	local Math = require(M.Shared.BattleMath)
+	local team = {}
+	for _, m in p.party do
+		local max = Math.stats(m.id, m.level).hp
+		table.insert(team, { id = m.id, level = m.level, frac = math.clamp((m.hp or max) / max, 0, 1) })
+	end
+	Net.event("HealFx"):FireClient(player, team)
+	task.wait(1.9 + 0.28 * #team)
+end
+
 handlers.healer = function(player: Player, id: string, npc: any)
 	local p = DataService.get(player)
+	healScene(player)
 	DataService.healAll(player)
 	-- remember this Healing House: losing a battle sends you back here
 	p.flags = p.flags or {}
@@ -384,6 +398,7 @@ handlers.mom = function(player: Player, id: string, npc: any)
 		WorldService.dialog(player, npc.name, { "The lab is at the south end of the village. Professor Kiri is waiting!" })
 		return
 	end
+	healScene(player)
 	DataService.healAll(player)
 	DataService.push(player)
 	local lines = table.clone(npc.lines)

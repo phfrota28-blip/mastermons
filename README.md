@@ -36,3 +36,13 @@ Inspirado em dois vídeos de referência: *Animon* (visual de anime, batalhas ci
 - **Batalha** (`BattleUI.luau` + novo `BattleFx.luau`): tela de encontro com faixa diagonal e "VS", painéis novos com retrato, barra de HP com "dano fantasma" e tremida ao levar golpe, menus em cartões (teclas 1–4, Backspace/Q volta), cortes de câmera por cima do ombro do atacante e close no desmaio/captura, banners de CRÍTICO / SUPER EFETIVO com flash, números de dano que "estouram", tela de VITÓRIA com confete e DERROTA.
 - **Captura**: ao recrutar, revelação em fundo cósmico com raios de luz, retrato de corpo inteiro, estrelas de raridade e selo **NEW!** na primeira vez (o servidor agora envia `id` e `isNew`).
 - **Correr** (`Sprint.client.luau`): segure Shift (L3 no controle, botão RUN no celular). Velocidade em `GameConfig.Player.SprintSpeed`.
+
+### Segunda rodada
+
+- **Escolha do inicial** (`StarterCeremony.luau`): cerimônia no laboratório no lugar do cartão parado. As três Aniballs abrem uma a uma, os iniciais ficam enfileirados na frente da mesa, e um carrossel (◀ ▶, A/D, setas, deslizar no celular) leva a câmera de um para o outro com holofote. Painel com tipo, vantagem/desvantagem no triângulo, atributos, habilidade e golpes. Confirmação, comemoração com confete, e só então o servidor recebe a escolha.
+- **Guia de missão** (`QuestGuide.client.luau`): setas brilhando no chão (com pathfinding) levando ao objetivo da missão atual, farol de luz e distância.
+- **Animações mais fluidas**: as animações de golpe feitas no Blender agora usam curva suave (Catmull-Rom) e entram/saem misturando com a pose normal, em vez de mudar de pose em linha reta.
+- **Evolução**: cena própria com a forma antiga piscando com a nova cada vez mais rápido, explosão de luz e revelação.
+- **Subiu de nível**: cartão com retrato e o ganho de cada atributo.
+- **Cura** (`HealFx.client.luau`): bandeja com o time, barras de HP enchendo uma a uma e anéis de luz verde (Casas de Cura e a Mãe).
+- **Grama alta** (`GrassFx.client.luau`): folhas saltam dos pés ao andar em zona de encontro.
