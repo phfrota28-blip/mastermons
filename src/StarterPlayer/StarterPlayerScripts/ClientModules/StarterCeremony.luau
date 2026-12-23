@@ -845,11 +845,13 @@ function Ceremony.open(startId: string)
 			end
 		end
 		-- close-up from slightly below
-		local head = C + Vector3.new(0, 3.2, 0)
-		Cam.setBattleShot(CFrame.lookAt(head + Vector3.new(1.5, -0.6, -8.5), head + Vector3.new(0, 0.3, 0)))
+		-- framed on the partner's own head, so tall and short starters both fit
+		local headPart = e.rig and e.rig:FindFirstChild("Head") :: BasePart?
+		local head = headPart and headPart.Position or (C + Vector3.new(0, 5, 0))
+		Cam.setBattleShot(CFrame.lookAt(head + Vector3.new(1.8, -1.4, -9.5), head - Vector3.new(0, 1.3, 0)))
 		-- beam of light
 		local beam = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(120, 0.5, 0.5), Material = Enum.Material.Neon, Color = e.color:Lerp(Color3.new(1, 1, 1), 0.5),
-			Transparency = 0.5, CFrame = CFrame.new(C + Vector3.new(0, 60, 0)) * CFrame.Angles(0, 0, math.rad(90)) }, stage)
+			Transparency = 0.5, CFrame = CFrame.new(C + Vector3.new(0, 60, 4)) * CFrame.Angles(0, 0, math.rad(90)) }, stage)
 		-- a soft pillar of light around the partner, that fades so it never washes out the screen
 		tween(beam, 0.35, { Size = Vector3.new(120, 5, 5) }, Enum.EasingStyle.Back)
 		task.delay(0.9, function()
@@ -880,20 +882,21 @@ function Ceremony.open(startId: string)
 			pcall(VFX.entrance, e.rig, e.color)
 		end
 		-- title logo
-		local title = comicText({ Text = string.upper(shortName(e.id)), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.2), Size = UDim2.fromScale(0.62, 0.2),
+		local title = comicText({ Text = string.upper(shortName(e.id)), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.15), Size = UDim2.fromScale(0.4, 0.13),
 			Rotation = -4, ZIndex = 40, TextTransparency = 1, Parent = sg }, e.color:Lerp(Color3.new(0, 0, 0), 0.55), 6)
 		UI.new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), e.color:Lerp(Color3.new(1, 1, 1), 0.2)), Rotation = 90, Parent = title })
-		local ts = UI.new("UIScale", { Scale = 2.6, Parent = title })
+		-- TextScaled stops at 100 px, so the logo is drawn smaller and blown up with a UIScale
+		local ts = UI.new("UIScale", { Scale = 4, Parent = title })
 		tween(title, 0.18, { TextTransparency = 0 })
-		tween(ts, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+		tween(ts, 0.3, { Scale = 1.7 }, Enum.EasingStyle.Back)
 		task.wait(0.22)
 		Cam.shake(0.5, 0.25)
 		Sound.sfx("heavyHit", 0.9, 0.7)
 		local white = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.35, Size = UDim2.fromScale(1, 1), ZIndex = 39, Parent = sg })
 		tween(white, 0.4, { BackgroundTransparency = 1 })
-		local sub = comicText({ Text = "IS YOUR PARTNER!", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.3, 0.34), Size = UDim2.fromScale(0.36, 0.07),
+		local sub = comicText({ Text = "IS YOUR PARTNER!", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.3, 0.3), Size = UDim2.fromScale(0.36, 0.07),
 			Rotation = -4, ZIndex = 40, TextTransparency = 1, Parent = sg }, Color3.new(0, 0, 0), 3)
-		tween(sub, 0.3, { Position = UDim2.fromScale(0.5, 0.34), TextTransparency = 0 }, Enum.EasingStyle.Back)
+		tween(sub, 0.3, { Position = UDim2.fromScale(0.5, 0.3), TextTransparency = 0 }, Enum.EasingStyle.Back)
 		sayLine(e.lines.picked)
 		-- confetti
 		local count = Settings.vfx >= 2 and 60 or 24
