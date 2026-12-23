@@ -846,6 +846,49 @@ local function setupAquaGym(worldFolder: Instance)
 	end)
 end
 
+-- Volt Gym (Redbrook City): it's inside the clock tower. The City Hall door teleports into the hall built away from the city
+local function setupVoltGym(worldFolder: Instance)
+	local city = worldFolder:FindFirstChild("BrickCity")
+	local gym = city and city:FindFirstChild("VoltGym")
+	local hall = city and city:FindFirstChild("Landmarks") and city.Landmarks:FindFirstChild("CityHall")
+	local inn = gym and gym:FindFirstChild("Interior")
+	local door = hall and hall:FindFirstChild("Door") :: BasePart?
+	local arrive = inn and inn:FindFirstChild("Arrive") :: BasePart?
+	local exitPad = inn and inn:FindFirstChild("ExitPad") :: BasePart?
+	if not (door and arrive and exitPad) then
+		warn("[Mastermons] Volt Gym parts missing")
+		return
+	end
+	local function teleport(player: Player, cf: CFrame)
+		local char = player.Character
+		if char and not player:GetAttribute("InBattle") and not player:GetAttribute("InDialog") then
+			char:PivotTo(cf)
+		end
+	end
+	local enter = Instance.new("ProximityPrompt")
+	enter.ActionText = "Enter"
+	enter.ObjectText = "Volt Gym"
+	enter.KeyboardKeyCode = Enum.KeyCode.E
+	enter.MaxActivationDistance = 9
+	enter.RequiresLineOfSight = false
+	enter.Parent = door
+	enter.Triggered:Connect(function(player)
+		local p = arrive.Position + Vector3.new(0, 3, 0)
+		teleport(player, CFrame.lookAt(p, p + Vector3.new(0, 0, -1)))
+	end)
+	local leave = Instance.new("ProximityPrompt")
+	leave.ActionText = "Leave"
+	leave.ObjectText = "Volt Gym"
+	leave.KeyboardKeyCode = Enum.KeyCode.E
+	leave.MaxActivationDistance = 8
+	leave.RequiresLineOfSight = false
+	leave.Parent = exitPad
+	leave.Triggered:Connect(function(player)
+		local out = door.Position + Vector3.new(0, 0, -6)
+		teleport(player, CFrame.lookAt(out, out + Vector3.new(0, 0, -1)))
+	end)
+end
+
 ---------------------------------------------------------------------------
 -- Fishing: stand on a fishing spot, cast, wait for the bite and reel in on time
 ---------------------------------------------------------------------------
@@ -1216,6 +1259,14 @@ function WorldService.init()
 					task.delay(2, function()
 						WorldService.notify(player, "You got " .. prize .. " coins for winning!", Color3.fromRGB(255, 214, 80))
 					end)
+					-- secret battles: the first win also gives npc.reward (e.g. a character)
+					if npc.reward then
+						local text = giveRewards(player, npc.reward)
+						DataService.push(player)
+						task.delay(4, function()
+							WorldService.notify(player, (npc.rewardText or "Secret reward!") .. " " .. text, Color3.fromRGB(255, 120, 60))
+						end)
+					end
 				end
 				if npc and npc.badge then
 					local p = DataService.get(player)
@@ -1236,6 +1287,7 @@ function WorldService.init()
 
 	task.spawn(encounterLoop, worldFolder:WaitForChild("EncounterZones"))
 	setupAquaGym(worldFolder)
+	setupVoltGym(worldFolder)
 	setupFishing(worldFolder)
 	task.spawn(sightLoop)
 	task.spawn(storyGateLoop)

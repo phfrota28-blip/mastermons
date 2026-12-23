@@ -226,9 +226,93 @@ C.List = {
 			acc = { { id = 125368325716299, type = "Jacket", layered = true } }, scale = 1.05, weapons = { "katana" } },
 	},
 
+	-- ROUTE 4 (the climb east of Kaze Village) --------------------------
+	-- Route 4 / Echo Cave Animons. Looks reuse catalog IDs already in the game (placeholders) until ph sends the real IDs.
+	gantetsu = { -- based on Tien (Dragon Ball). Catalog IDs from ph
+		name = "Gantetsu, Third-Eye Monk", universe = "Saga of the Rising Fist", types = { "Martial", "Earth" }, rarity = "Common", catchRate = 0.42,
+		base = { hp = 72, atk = 66, def = 78, spd = 38 }, ability = "ThickSkin",
+		learnset = { { 1, "tackle" }, { 1, "rock_smash" }, { 8, "guard" }, { 14, "boulder_toss" }, { 20, "iron_fist" }, { 26, "quake" } },
+		model = { skin = Color3.fromRGB(240, 205, 175), hair = 0, face = 31117267, shirt = 16590184179, pants = 16590190398,
+			acc = { { id = 18235028558, type = "Face" }, { id = 104245420056725, type = "Back" } }, scale = 1.1 },
+	},
+	kodama = { -- based on Inosuke (Demon Slayer), boar mask + twin blades. Catalog IDs from ph
+		name = "Kodama, Boar Blade", universe = "Demon Blade Chronicle", types = { "Nature", "Wind" }, rarity = "Common", catchRate = 0.42,
+		base = { hp = 64, atk = 56, def = 62, spd = 60 }, ability = "Regenerator",
+		learnset = { { 1, "vine_lash" }, { 1, "gale_shuriken" }, { 10, "seed_shot" }, { 16, "rejuvenate" }, { 22, "forest_clone" }, { 28, "leaf_storm" } },
+		model = { skin = Color3.fromRGB(234, 195, 165), hair = 132914418471356, face = 144075659, shirt = 0, pants = 0,
+			acc = { { id = 121475540397286, type = "Shirt", layered = true }, { id = 76027205663275, type = "Waist" } }, scale = 1 },
+	},
+	hibana = { -- based on Rengoku (Demon Slayer), Flame Hashira. Catalog IDs from ph
+		name = "Hibana, Flame Pillar", universe = "Demon Blade Chronicle", types = { "Fire" }, rarity = "Uncommon", catchRate = 0.3,
+		base = { hp = 56, atk = 76, def = 50, spd = 74 }, ability = "Focused",
+		learnset = { { 1, "ember_slash" }, { 1, "fireball" }, { 10, "focus" }, { 16, "flame_wheel" }, { 22, "blazing_star" }, { 30, "sunflare_dance" } },
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 98715922286558, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 97790460124350, type = "Jacket", layered = true } }, scale = 1.0 },
+	},
+	raiga = { -- based on Zenitsu (Demon Slayer), Thunder Breathing. Catalog IDs from ph
+		name = "Raiga, Thunder Breath", universe = "Demon Blade Chronicle", types = { "Lightning" }, rarity = "Uncommon", catchRate = 0.28,
+		base = { hp = 54, atk = 72, def = 48, spd = 90 }, ability = "Swift",
+		learnset = { { 1, "spark_jab" }, { 1, "rapid_strikes" }, { 10, "wind_step" }, { 16, "thunder_lance" }, { 22, "storm_dive" }, { 28, "godspeed" } },
+		model = { skin = Color3.fromRGB(241, 210, 180), hair = 91642843534984, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 134323482211543, type = "Shirt", layered = true }, { id = 13246654363, type = "Waist" } }, scale = 1.0 },
+	},
+
+	-- ECHO CAVE (inside the mountain) -------------------------------------
+	iwagane = { -- based on Gaara (Naruto), sand gourd. Catalog IDs from ph
+		name = "Iwagane, Sand Gourd", universe = "Hidden Leaf Scrolls", types = { "Earth" }, rarity = "Common", catchRate = 0.4,
+		base = { hp = 84, atk = 70, def = 88, spd = 28 }, ability = "Guts",
+		learnset = { { 1, "tackle" }, { 1, "rock_smash" }, { 10, "stone_skin" }, { 16, "boulder_toss" }, { 24, "quake" }, { 30, "crystal_shard" } },
+		model = { skin = Color3.fromRGB(240, 220, 200), hair = 113032261632539, face = 7699193, shirt = 0, pants = 80902136293899,
+			acc = { { id = 133819451257015, type = "Back" }, { id = 71805869248486, type = "Back" }, { id = 77731885730639, type = "Shoulder" }, { id = 106932165381539, type = "Shoulder" } }, scale = 1 },
+	},
+	kurumi = { -- based on Sakura Haruno (Naruto), medical ninja with monster strength. Catalog IDs from ph
+		name = "Kurumi, Blossom Medic", universe = "Hidden Leaf Scrolls", types = { "Martial", "Nature" }, rarity = "Uncommon", catchRate = 0.28,
+		base = { hp = 66, atk = 78, def = 58, spd = 62 }, ability = "Focused",
+		learnset = { { 1, "rapid_strikes" }, { 1, "rock_smash" }, { 10, "rejuvenate" }, { 16, "iron_fist" }, { 22, "quake" }, { 28, "hundred_bloom" } },
+		model = { skin = Color3.fromRGB(245, 215, 190), hair = 107042814240019, face = 0, shirt = 4591280321, pants = 117924903008061,
+			acc = { { id = 85535476028177, type = "Face" } }, scale = 0.95 },
+	},
+	yamikage = { -- based on Megumi (Jujutsu Kaisen), shadow summoner. Catalog IDs from ph
+		name = "Yamikage, Shadow Summoner", universe = "Cursed Arts Academy", types = { "Curse" }, rarity = "Rare", catchRate = 0.16,
+		base = { hp = 60, atk = 82, def = 52, spd = 80 }, ability = "Intimidate",
+		learnset = { { 1, "cursed_pulse" }, { 1, "dread_gaze" }, { 10, "soul_drain" }, { 18, "shadow_fang" }, { 26, "black_spark" }, { 34, "domain_collapse" } },
+		model = { skin = Color3.fromRGB(241, 210, 180), hair = 0, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 118552233428175, type = "Hat" }, { id = 121924921438425, type = "Shirt", layered = true } }, scale = 1.0 },
+	},
+	kairo = { -- based on Goku, base form (Dragon Ball). Catalog IDs from ph
+		name = "Kairo, Rising Fist", universe = "Saga of the Rising Fist", types = { "Martial" }, rarity = "Rare", catchRate = 0.14,
+		base = { hp = 66, atk = 80, def = 58, spd = 76 }, ability = "Guts",
+		learnset = { { 1, "rapid_strikes" }, { 1, "ki_blast" }, { 10, "whirlwind_kick" }, { 16, "focus" }, { 22, "iron_fist" }, { 30, "radiant_wave" } },
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 137190353488551, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 97138707442332, type = "Jacket", layered = true } }, scale = 1.0 },
+	},
+
+	-- VOLT GYM (Redbrook City) -------------------------------------------
+	kagero = { -- based on Kakashi (Naruto), Lightning Blade. Catalog look picked by Claude: hair 133842004639297, outfit 122478327413456, mask 139884514788545
+		name = "Kagero, Copy Ninja", universe = "Hidden Leaf Scrolls", types = { "Lightning" }, rarity = "Rare", catchRate = 0.12,
+		base = { hp = 64, atk = 84, def = 58, spd = 84 }, ability = "Focused",
+		learnset = { { 1, "spark_jab" }, { 1, "rapid_strikes" }, { 10, "godspeed" }, { 16, "thunder_lance" }, { 22, "clone_rush" }, { 30, "lightning_blade" } },
+		model = { skin = Color3.fromRGB(241, 210, 180), hair = 133842004639297, face = 0, shirt = 0, pants = 0,
+			acc = { { id = 122478327413456, type = "Shirt", layered = true }, { id = 139884514788545, type = "Face" } }, scale = 1.05 },
+	},
+	raijin = { -- based on Enel (One Piece), god of thunder. Catalog look picked by Claude: hair 18538038391, outfit 119133368524761, drums 13033655257, face 13033667132
+		name = "Raijin, Thunder God", universe = "Seven Tides Saga", types = { "Lightning" }, rarity = "Rare", catchRate = 0.08,
+		base = { hp = 72, atk = 94, def = 64, spd = 80 }, ability = "Intimidate",
+		learnset = { { 1, "spark_jab" }, { 1, "thunder_lance" }, { 10, "godspeed" }, { 18, "storm_dive" }, { 26, "focus" }, { 32, "heavenly_judgment" } },
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 18538038391, face = 0, shirt = 0, pants = 0,
+			acc = { { id = 119133368524761, type = "Shirt", layered = true }, { id = 13033655257, type = "Back" }, { id = 13033667132, type = "Face" } }, scale = 1.1 },
+	},
+
 	-- SHADOW CAVERN -------------------------------------------------------
 
 	-- SECRET --------------------------------------------------------------
+	tetsujin = { -- based on Iron Man (Marvel). IDs from ph: helmet 119000672977067, suit 114584857195629. Only from the secret battle in Redbrook City
+		name = "Tetsujin, Iron Genius", universe = "Armored Hero Files", types = { "Lightning", "Fire" }, rarity = "Legendary", catchRate = 0,
+		base = { hp = 80, atk = 96, def = 84, spd = 82 }, ability = "Focused",
+		learnset = { { 1, "spark_jab" }, { 1, "fireball" }, { 10, "repulsor_blast" }, { 18, "godspeed" }, { 26, "thunder_lance" }, { 34, "unibeam" } },
+		model = { skin = Color3.fromRGB(241, 194, 158), hair = 0, face = 7317793, shirt = 0, pants = 0,
+			acc = { { id = 119000672977067, type = "Hat" }, { id = 114584857195629, type = "Shirt", layered = true } }, scale = 1.05 },
+	},
 
 	-- BOSS (not recruitable) ----------------------------------------------
 }
